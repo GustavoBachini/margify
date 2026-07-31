@@ -1,26 +1,96 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #1a1d2e;
+  --foreground: #ffffff;
+
+  --color-primary: #5b6eff;
+  --color-primary-hover: #4a5eee;
+  --color-primary-active: #3a4edd;
+  --color-primary-light: #d4deff;
+
+  --color-charcoal: #2a2d3d;
+  --color-graphite: #1a1d2e;
+
+  --color-border-soft: #e8eaef;
+  --color-gray-medium: #9ca3af;
+  --color-gray-dark: #4b5563;
+
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  --color-error: #ef4444;
+  --color-info: #3b82f6;
+
+  --shadow-primary: 0 4px 12px rgba(91, 110, 255, 0.3);
+
+  /* Tokens shadcn-style (Button e primitivos), mapeados para a paleta Finora */
+  --color-border: rgba(255, 255, 255, 0.1);
+  --color-input: rgba(255, 255, 255, 0.15);
+  --color-ring: #5b6eff;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #2a2d3d;
+  --color-secondary-foreground: #ffffff;
+  --color-accent: rgba(91, 110, 255, 0.1);
+  --color-accent-foreground: #d4deff;
+  --color-destructive: #ef4444;
+  --color-destructive-foreground: #ffffff;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-sans: var(--font-inter);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-primary-active: var(--color-primary-active);
+  --color-primary-light: var(--color-primary-light);
+  --color-charcoal: var(--color-charcoal);
+  --color-graphite: var(--color-graphite);
+  --color-border-soft: var(--color-border-soft);
+  --color-gray-medium: var(--color-gray-medium);
+  --color-gray-dark: var(--color-gray-dark);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --color-error: var(--color-error);
+  --color-info: var(--color-info);
+
+  --color-border: var(--color-border);
+  --color-input: var(--color-input);
+  --color-ring: var(--color-ring);
+  --color-primary-foreground: var(--color-primary-foreground);
+  --color-secondary: var(--color-secondary);
+  --color-secondary-foreground: var(--color-secondary-foreground);
+  --color-accent: var(--color-accent);
+  --color-accent-foreground: var(--color-accent-foreground);
+  --color-destructive: var(--color-destructive);
+  --color-destructive-foreground: var(--color-destructive-foreground);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), "Inter", Arial, Helvetica, sans-serif;
+  letter-spacing: -0.1px;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
