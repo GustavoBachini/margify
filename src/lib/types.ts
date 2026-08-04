@@ -1,14 +1,25 @@
+export type EstadoProduto = "Novo" | "Seminovo" | "Usado";
+
 export type Produto = {
   id: string;
   nome: string;
   categoria: string;
+  subcategoria?: string;
+  marca?: string;
+  modelo?: string;
+  estadoProduto?: EstadoProduto;
+  observacoes?: string;
+  /** Foto do produto como data URL (base64) — sem backend, fica só no localStorage. */
+  fotoDataUrl?: string;
   estoque: number;
   minimo: number;
   custoCents: number;
   precoVendaCents: number;
 };
 
-export type FormaPagamento = "Pix" | "Cartão" | "Dinheiro";
+export type FormaPagamento = "Pix" | "Cartão" | "Dinheiro" | "Fiado";
+
+export type StatusVenda = "Finalizada" | "Em andamento";
 
 export type Venda = {
   id: string;
@@ -21,6 +32,8 @@ export type Venda = {
   /** Custo POR UNIDADE (igual a `produto.custoCents`) — multiplicar por `quantidade` para o custo total. */
   custoCents: number;
   pagamento: FormaPagamento;
+  /** Vendas "Fiado" nascem "Em andamento" até serem marcadas como recebidas. */
+  status: StatusVenda;
   dataISO: string;
 };
 

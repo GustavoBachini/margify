@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
-import { Pencil, Search, Trash2 } from "lucide-react";
+import { Suspense, useMemo, useState, type FormEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { CheckCircle2, CreditCard, Pencil, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Modal } from "@/components/ui/modal";
@@ -10,10 +11,22 @@ import { useClienteStore, useProdutoStore, useVendaStore } from "@/stores";
 import { formatCentsBRL } from "@/lib/money";
 import type { FormaPagamento, Venda } from "@/lib/types";
 
-const PAGAMENTOS: FormaPagamento[] = ["Pix", "Cartão", "Dinheiro"];
+const PAGAMENTOS: FormaPagamento[] = ["Pix", "Cartão", "Dinheiro", "Fiado"];
 const EMPTY_FORM = { produtoId: "", clienteNome: "", quantidade: "1", pagamento: "Pix" as FormaPagamento };
 
 export default function VendasPage() {
+  return (
+    <Suspense fallback={null}>
+      <VendasPageContent />
+    </Suspense>
+  );
+}
+
+function VendasPageContent() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const tab = searchParams.get("tab") === "andamento" ? "andamento" : "finalizadas";
+
   const produtos = useProdutoStore((s) => s.items);
   const clientes = useClienteStore((s) => s.items);
   const vendas = useVendaStore((s) => s.items);
@@ -27,15 +40,25 @@ export default function VendasPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [query, setQuery] = useState("");
 
+  const aReceberCents = useMemo(
+    () => vendas.filter((v) => v.status === "Em andamento").reduce((sum, v) => sum + v.valorCents, 0),
+    [vendas]
+  );
+  const recebidoCents = useMemo(
+    () => vendas.filter((v) => v.status === "Finalizada").reduce((sum, v) => sum + v.valorCents, 0),
+    [vendas]
+  );
+  const vendasAbertasCount = useMemo(() => vendas.filter((v) => v.status === "Em andamento").length, [vendas]);
+
   const vendasFiltradas = useMemo(() => {
+    const statusAlvo = tab === "andamento" ? "Em andamento" : "Finalizada";
+    const base = vendas.filter((v) => v.status === statusAlvo);
     const q = query.trim().toLowerCase();
-    const base = q
-      ? vendas.filter(
-          (v) => v.produtoNome.toLowerCase().includes(q) || v.clienteNome.toLowerCase().includes(q)
-        )
-      : vendas;
-    return [...base].sort((a, b) => (a.dataISO < b.dataISO ? 1 : -1));
-  }, [vendas, query]);
+    const buscadas = q
+      ? base.filter((v) => v.produtoNome.toLowerCase().includes(q) || v.clienteNome.toLowerCase().includes(q))
+      : base;
+    return [...buscadas].sort((a, b) => (a.dataISO < b.dataISO ? 1 : -1));
+  }, [vendas, query, tab]);
 
   function openCreate() {
     setEditingId(null);
@@ -61,6 +84,7 @@ export default function VendasPage() {
 
     const qtd = Math.max(1, Number(form.quantidade) || 1);
     const clienteNome = form.clienteNome || "Cliente avulso";
+    const status = form.pagamento === "Fiado" ? "Em andamento" : "Finalizada";
 
     if (editingId) {
       const oldVenda = vendas.find((v) => v.id === editingId);
@@ -82,6 +106,7 @@ export default function VendasPage() {
         valorCents: produto.precoVendaCents * qtd,
         custoCents: produto.custoCents,
         pagamento: form.pagamento,
+        status,
       });
     } else {
       addVenda({
@@ -93,6 +118,7 @@ export default function VendasPage() {
         valorCents: produto.precoVendaCents * qtd,
         custoCents: produto.custoCents,
         pagamento: form.pagamento,
+        status,
         dataISO: new Date().toISOString().slice(0, 10),
       });
       updateProduto(produto.id, { estoque: Math.max(0, produto.estoque - qtd) });
@@ -111,10 +137,54 @@ export default function VendasPage() {
     removeVenda(venda.id);
   }
 
+  function handleMarkReceived(venda: Venda) {
+    updateVenda(venda.id, { status: "Finalizada" });
+  }
+
+  function goToTab(next: "finalizadas" | "andamento") {
+    router.push(next === "andamento" ? "/dashboard/vendas?tab=andamento" : "/dashboard/vendas");
+  }
+
   return (
     <div className="flex flex-col gap-6">
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="rounded-xl border border-[rgba(245,158,11,0.3)] bg-[rgba(245,158,11,0.1)] p-4">
+          <p className="text-[11px] font-semibold tracking-wide text-warning uppercase">A Receber</p>
+          <p className="mt-1 text-xl font-bold text-warning">{formatCentsBRL(aReceberCents)}</p>
+        </div>
+        <div className="rounded-xl border border-[rgba(16,185,129,0.3)] bg-[rgba(16,185,129,0.1)] p-4">
+          <p className="text-[11px] font-semibold tracking-wide text-success uppercase">Recebido</p>
+          <p className="mt-1 text-xl font-bold text-success">{formatCentsBRL(recebidoCents)}</p>
+        </div>
+        <Card className="p-4">
+          <p className="text-[11px] font-semibold tracking-wide text-gray-medium uppercase">Vendas Abertas</p>
+          <p className="mt-1 text-xl font-bold text-white">{vendasAbertasCount}</p>
+        </Card>
+      </section>
+
+      <div className="flex gap-1 border-b border-white/10">
+        <button
+          onClick={() => goToTab("finalizadas")}
+          className={`px-3 py-2.5 text-sm font-medium transition-colors ${
+            tab === "finalizadas"
+              ? "border-b-2 border-primary text-primary"
+              : "text-gray-medium hover:text-white"
+          }`}
+        >
+          Vendas Finalizadas
+        </button>
+        <button
+          onClick={() => goToTab("andamento")}
+          className={`px-3 py-2.5 text-sm font-medium transition-colors ${
+            tab === "andamento" ? "border-b-2 border-primary text-primary" : "text-gray-medium hover:text-white"
+          }`}
+        >
+          Vendas em Andamento
+        </button>
+      </div>
+
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-gray-medium">{vendas.length} vendas registradas</p>
+        <p className="text-sm text-gray-medium">{vendasFiltradas.length} venda(s) nesta aba</p>
         <div className="flex items-center gap-3">
           <div className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-medium" />
@@ -159,6 +229,16 @@ export default function VendasPage() {
                   </td>
                   <td className="px-5 py-3">
                     <div className="flex items-center justify-end gap-3">
+                      {venda.status === "Em andamento" && (
+                        <button
+                          aria-label="Marcar como recebida"
+                          title="Marcar como recebida"
+                          onClick={() => handleMarkReceived(venda)}
+                          className="text-gray-medium transition-colors hover:text-success"
+                        >
+                          <CheckCircle2 className="h-4 w-4" />
+                        </button>
+                      )}
                       <button
                         aria-label="Editar venda"
                         onClick={() => openEdit(venda)}
@@ -179,10 +259,16 @@ export default function VendasPage() {
               ))}
               {vendasFiltradas.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-5 py-6 text-center text-gray-medium">
-                    {vendas.length === 0
-                      ? "Nenhuma venda registrada ainda."
-                      : "Nenhuma venda encontrada para essa busca."}
+                  <td colSpan={7} className="px-5 py-12 text-center">
+                    <div className="flex flex-col items-center gap-2 text-gray-medium">
+                      <CreditCard className="h-8 w-8" />
+                      <p className="font-medium text-white">Nenhuma venda encontrada</p>
+                      <p className="text-xs">
+                        {tab === "andamento"
+                          ? "Vendas no fiado aparecerão aqui."
+                          : "Vendas finalizadas aparecerão aqui."}
+                      </p>
+                    </div>
                   </td>
                 </tr>
               )}
@@ -244,6 +330,12 @@ export default function VendasPage() {
               ))}
             </SelectField>
           </div>
+
+          {form.pagamento === "Fiado" && (
+            <p className="rounded-lg border border-[rgba(245,158,11,0.3)] bg-[rgba(245,158,11,0.1)] px-3 py-2 text-xs font-medium text-warning">
+              Venda fiado: fica em &quot;Vendas em Andamento&quot; até você marcar como recebida.
+            </p>
+          )}
 
           <Button type="submit" className="mt-2 w-full" disabled={!form.produtoId}>
             {editingId ? "Salvar alterações" : "Registrar venda"}

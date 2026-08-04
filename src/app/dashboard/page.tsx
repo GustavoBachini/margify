@@ -49,7 +49,10 @@ export default function DashboardPage() {
   const stockIntel = useMemo(() => computeStockIntelligence(produtos, vendas), [produtos, vendas]);
   const saude = saudeGiroLabel(stockIntel.saudeGiroPercent);
 
-  const faturamentoTotalCents = useMemo(() => vendas.reduce((sum, v) => sum + v.valorCents, 0), [vendas]);
+  const faturamentoTotalCents = useMemo(
+    () => vendas.filter((v) => v.status === "Finalizada").reduce((sum, v) => sum + v.valorCents, 0),
+    [vendas]
+  );
 
   const vendasRecentes = useMemo(
     () => [...vendas].sort((a, b) => (a.dataISO < b.dataISO ? 1 : -1)).slice(0, 5),
@@ -147,9 +150,9 @@ export default function DashboardPage() {
         <StatCard
           icon={Clock}
           label="A Receber (Prazo)"
-          value={mask(formatCentsBRL(0))}
+          value={mask(formatCentsBRL(stats.aReceberCents))}
           valueClassName="text-warning"
-          hint="Nenhuma venda a prazo"
+          hint={stats.vendasAbertasCount > 0 ? `${stats.vendasAbertasCount} venda(s) em aberto` : "Nenhuma venda a prazo"}
         />
         <StatCard icon={Boxes} label="Ativos" value={`${produtos.length} Itens`} />
       </section>

@@ -94,3 +94,12 @@ body {
     opacity: 1;
   }
 }
+
+/* Mantém o scroll funcional mas some com a barra visível (nav lateral, etc). */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

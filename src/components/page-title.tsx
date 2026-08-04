@@ -55,6 +55,10 @@ const TITLES: Record<string, { title: string; subtitle: string }> = {
     title: "Calculadora",
     subtitle: "Calcule o preço de venda ideal considerando custos e margem.",
   },
+  "/dashboard/planos": {
+    title: "Planos",
+    subtitle: "Ative seu código e libere os recursos do Margify Pro.",
+  },
 };
 
 export function PageTitle() {

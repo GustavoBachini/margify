@@ -14,7 +14,12 @@ export function computeStats(
   period: StatsPeriod = "month"
 ) {
   const now = new Date();
-  const vendasPeriodo = period === "month" ? vendas.filter((v) => isSameMonth(v.dataISO, now)) : vendas;
+  const noPeriodo = period === "month" ? vendas.filter((v) => isSameMonth(v.dataISO, now)) : vendas;
+
+  // Só vendas "Finalizada" contam como faturamento/lucro realizado — vendas
+  // "Em andamento" (fiado) ainda não viraram caixa, ficam em `aReceberCents`.
+  const vendasPeriodo = noPeriodo.filter((v) => v.status === "Finalizada");
+  const vendasAndamento = vendas.filter((v) => v.status === "Em andamento");
 
   const faturamentoMesCents = vendasPeriodo.reduce((sum, v) => sum + v.valorCents, 0);
   const custoVendidoMesCents = vendasPeriodo.reduce((sum, v) => sum + v.custoCents * v.quantidade, 0);
@@ -36,6 +41,10 @@ export function computeStats(
     0
   );
 
+  // Vendas fiado em aberto — não depende do período selecionado, é uma
+  // exposição corrente (quanto ainda falta receber agora).
+  const aReceberCents = vendasAndamento.reduce((sum, v) => sum + v.valorCents, 0);
+
   return {
     faturamentoMesCents,
     lucroBrutoMesCents,
@@ -48,6 +57,8 @@ export function computeStats(
     produtosEstoqueBaixo,
     totalUnidadesEstoque,
     lucroPrevistoCents,
+    aReceberCents,
+    vendasAbertasCount: vendasAndamento.length,
   };
 }
 
@@ -55,13 +66,14 @@ export function formatPercent(value: number): string {
   return `${(value * 100).toFixed(0)}%`;
 }
 
-/** Totais de vendas por dia do mês atual, em centavos — índice 0 = dia 1. */
+/** Totais de vendas finalizadas por dia do mês atual, em centavos — índice 0 = dia 1. */
 export function buildDailySeries(vendas: Venda[]): number[] {
   const now = new Date();
   const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
   const totals = new Array<number>(daysInMonth).fill(0);
 
   for (const v of vendas) {
+    if (v.status !== "Finalizada") continue;
     const d = new Date(`${v.dataISO}T00:00:00`);
     if (d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()) {
       totals[d.getDate() - 1] += v.valorCents;

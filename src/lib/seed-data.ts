@@ -20,14 +20,15 @@ export const SEED_CLIENTES: Cliente[] = [
 // (preço unitário × quantidade). `computeStats` multiplica `custoCents`
 // por `quantidade` para achar o custo total da venda.
 export const SEED_VENDAS: Venda[] = [
-  { id: "v1", produtoId: "p1", produtoNome: "Tênis Esportivo P42", clienteNome: "Ana Souza", quantidade: 1, valorCents: 18990, custoCents: 9000, pagamento: "Pix", dataISO: "2026-07-29" },
-  { id: "v2", produtoId: "p2", produtoNome: "Semijoia Colar Dourado", clienteNome: "João Pedro", quantidade: 2, valorCents: 15800, custoCents: 3200, pagamento: "Cartão", dataISO: "2026-07-29" },
-  { id: "v3", produtoId: "p3", produtoNome: "Relógio Digital", clienteNome: "Marcos Lima", quantidade: 1, valorCents: 14990, custoCents: 6500, pagamento: "Pix", dataISO: "2026-07-28" },
-  { id: "v4", produtoId: "p4", produtoNome: "Camiseta Básica M", clienteNome: "Fernanda Reis", quantidade: 3, valorCents: 14970, custoCents: 1800, pagamento: "Dinheiro", dataISO: "2026-07-28" },
-  { id: "v5", produtoId: "p1", produtoNome: "Tênis Esportivo P42", clienteNome: "Rafael Costa", quantidade: 1, valorCents: 18990, custoCents: 9000, pagamento: "Pix", dataISO: "2026-07-26" },
-  { id: "v6", produtoId: "p4", produtoNome: "Camiseta Básica M", clienteNome: "Bruno Dias", quantidade: 2, valorCents: 9980, custoCents: 1800, pagamento: "Dinheiro", dataISO: "2026-07-24" },
-  { id: "v7", produtoId: "p2", produtoNome: "Semijoia Colar Dourado", clienteNome: "Camila Alves", quantidade: 2, valorCents: 15800, custoCents: 3200, pagamento: "Pix", dataISO: "2026-07-21" },
-  { id: "v8", produtoId: "p3", produtoNome: "Relógio Digital", clienteNome: "Patrícia Nunes", quantidade: 1, valorCents: 14990, custoCents: 6500, pagamento: "Cartão", dataISO: "2026-07-18" },
+  { id: "v1", produtoId: "p1", produtoNome: "Tênis Esportivo P42", clienteNome: "Ana Souza", quantidade: 1, valorCents: 18990, custoCents: 9000, pagamento: "Pix", status: "Finalizada", dataISO: "2026-07-29" },
+  { id: "v2", produtoId: "p2", produtoNome: "Semijoia Colar Dourado", clienteNome: "João Pedro", quantidade: 2, valorCents: 15800, custoCents: 3200, pagamento: "Cartão", status: "Finalizada", dataISO: "2026-07-29" },
+  { id: "v3", produtoId: "p3", produtoNome: "Relógio Digital", clienteNome: "Marcos Lima", quantidade: 1, valorCents: 14990, custoCents: 6500, pagamento: "Pix", status: "Finalizada", dataISO: "2026-07-28" },
+  { id: "v4", produtoId: "p4", produtoNome: "Camiseta Básica M", clienteNome: "Fernanda Reis", quantidade: 3, valorCents: 14970, custoCents: 1800, pagamento: "Dinheiro", status: "Finalizada", dataISO: "2026-07-28" },
+  { id: "v5", produtoId: "p1", produtoNome: "Tênis Esportivo P42", clienteNome: "Rafael Costa", quantidade: 1, valorCents: 18990, custoCents: 9000, pagamento: "Pix", status: "Finalizada", dataISO: "2026-07-26" },
+  { id: "v6", produtoId: "p4", produtoNome: "Camiseta Básica M", clienteNome: "Bruno Dias", quantidade: 2, valorCents: 9980, custoCents: 1800, pagamento: "Dinheiro", status: "Finalizada", dataISO: "2026-07-24" },
+  { id: "v7", produtoId: "p2", produtoNome: "Semijoia Colar Dourado", clienteNome: "Camila Alves", quantidade: 2, valorCents: 15800, custoCents: 3200, pagamento: "Pix", status: "Finalizada", dataISO: "2026-07-21" },
+  { id: "v8", produtoId: "p3", produtoNome: "Relógio Digital", clienteNome: "Patrícia Nunes", quantidade: 1, valorCents: 14990, custoCents: 6500, pagamento: "Cartão", status: "Finalizada", dataISO: "2026-07-18" },
+  { id: "v9", produtoId: "p4", produtoNome: "Camiseta Básica M", clienteNome: "Juliana Prado", quantidade: 1, valorCents: 4990, custoCents: 1800, pagamento: "Fiado", status: "Em andamento", dataISO: "2026-07-30" },
 ];
 
 export const SEED_DESPESAS: Despesa[] = [
