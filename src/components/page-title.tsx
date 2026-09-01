@@ -70,9 +70,12 @@ export function PageTitle() {
   const entry = TITLES[pathname] ?? TITLES["/dashboard"];
 
   return (
-    <div className="flex flex-col gap-1">
-      <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{entry.title}</h1>
-      <p className="text-sm text-gray-medium">{entry.subtitle}</p>
+    <div className="border-b border-white/10 pb-6 md:flex md:items-end md:justify-between md:gap-10">
+      <div>
+        <p className="mb-3 text-[11px] font-semibold tracking-[0.16em] text-primary uppercase">Margify / Workspace</p>
+        <h1 className="text-2xl font-semibold tracking-[-0.035em] text-white sm:text-3xl">{entry.title}</h1>
+      </div>
+      <p className="mt-3 max-w-xl text-sm leading-6 text-gray-medium md:mt-0 md:text-right">{entry.subtitle}</p>
     </div>
   );
 }

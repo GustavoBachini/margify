@@ -28,17 +28,17 @@ export function Modal({ open, onClose, title, children }: ModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[1000] flex items-center justify-center bg-[rgba(42,45,61,0.8)] p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
       style={{ animation: "fadeIn 0.3s ease" }}
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-2xl border border-white/10 bg-[linear-gradient(135deg,#1A1D2E_0%,#1A1D2E_100%)] p-8 shadow-[0_20px_60px_rgba(0,0,0,0.3)]"
+        className="w-full max-w-md rounded-xl border border-white/10 bg-[#211f1c] p-7 shadow-[0_24px_70px_rgba(0,0,0,0.45)]"
         style={{ animation: "slideUp 0.3s ease" }}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-6 flex items-center justify-between border-b border-white/10 pb-4">
-          <h2 className="text-lg font-bold text-white">{title}</h2>
+          <h2 className="text-lg font-semibold tracking-[-0.02em] text-white">{title}</h2>
           <button
             onClick={onClose}
             aria-label="Fechar"

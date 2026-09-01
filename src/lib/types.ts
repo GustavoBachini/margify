@@ -46,6 +46,12 @@ export type Cliente = {
   nome: string;
   tipo: TipoContato;
   contato: string;
+  /** Dados de compra usados somente quando o contato e um fornecedor. */
+  plataformaCompra?: string;
+  linkCompra?: string;
+  /** Valor do frete em centavos. */
+  freteCents?: number;
+  freteDetalhes?: string;
 };
 
 export type CategoriaDespesa = "Fixo" | "Variável";

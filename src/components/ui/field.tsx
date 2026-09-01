@@ -14,7 +14,7 @@ export function Field({ label, hint, className, id, ...props }: FieldProps) {
       <input
         id={inputId}
         className={cn(
-          "rounded-lg border border-[rgba(232,234,239,0.2)] bg-[rgba(42,45,61,0.5)] px-4 py-3 text-sm text-white placeholder:text-gray-dark outline-none transition-all duration-300 focus:border-primary focus:bg-[rgba(42,45,61,0.8)] focus:shadow-[0_0_0_3px_rgba(91,110,255,0.1)]",
+          "rounded-lg border border-white/10 bg-white/[0.045] px-4 py-3 text-sm text-white placeholder:text-gray-dark outline-none transition-all duration-200 focus:border-primary/70 focus:bg-white/[0.07] focus:shadow-[0_0_0_3px_rgba(217,119,87,0.12)]",
           className
         )}
         {...props}
@@ -38,7 +38,7 @@ export function SelectField({ label, children, className, id, ...props }: Select
         <select
           id={selectId}
           className={cn(
-            "w-full appearance-none rounded-lg border border-[rgba(232,234,239,0.2)] bg-[rgba(42,45,61,0.5)] px-4 py-3 pr-10 text-sm text-white outline-none transition-all duration-300 focus:border-primary focus:shadow-[0_0_0_3px_rgba(91,110,255,0.1)]",
+            "w-full appearance-none rounded-lg border border-white/10 bg-white/[0.045] px-4 py-3 pr-10 text-sm text-white outline-none transition-all duration-200 focus:border-primary/70 focus:shadow-[0_0_0_3px_rgba(217,119,87,0.12)]",
             className
           )}
           {...props}

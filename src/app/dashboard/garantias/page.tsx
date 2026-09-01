@@ -53,7 +53,7 @@ export default function GarantiasPage() {
             placeholder="Buscar produto ou cliente..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="w-full rounded-lg border border-[rgba(232,234,239,0.2)] bg-[rgba(42,45,61,0.5)] py-2 pr-4 pl-9 text-sm text-white placeholder:text-gray-dark outline-none transition-all duration-300 focus:border-primary sm:w-64"
+            className="w-full rounded-lg border border-white/10 bg-white/[0.045] py-2 pr-4 pl-9 text-sm text-white placeholder:text-gray-dark outline-none transition-all duration-200 focus:border-primary/70 sm:w-64"
           />
         </div>
       </div>

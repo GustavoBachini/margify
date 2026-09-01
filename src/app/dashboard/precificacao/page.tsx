@@ -82,7 +82,7 @@ export default function PrecificacaoPage() {
         </div>
 
         {resultado.precoVenda === 0 && (
-          <p className="mt-4 rounded-lg border border-[rgba(239,68,68,0.3)] bg-[rgba(239,68,68,0.1)] px-3 py-2 text-xs font-medium text-error">
+          <p className="mt-4 rounded-lg border border-white/15 bg-transparent px-3 py-2 text-xs font-medium text-error">
             A margem desejada + taxas ultrapassam 100%. Ajuste os valores.
           </p>
         )}

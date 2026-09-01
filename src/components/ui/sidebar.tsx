@@ -136,14 +136,14 @@ function NavLink({
         href={item.href}
         onClick={onNavigate}
         className={cn(
-          "flex items-center gap-3 rounded-lg border-l-[3px] border-transparent px-3 py-2.5 text-sm font-medium text-gray-medium transition-colors duration-200 hover:bg-[rgba(91,110,255,0.1)] hover:text-primary-light",
-          active && "border-primary bg-[rgba(91,110,255,0.2)] text-primary"
+          "flex items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm font-medium text-gray-medium transition-colors duration-200 hover:bg-white/5 hover:text-white",
+          active && "border-primary bg-white/5 text-primary-light"
         )}
       >
         <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
         <span className="flex-1">{item.label}</span>
         {item.badge && (
-          <span className="rounded-full bg-success px-1.5 py-0.5 text-[10px] font-bold text-white">
+          <span className="rounded-full border border-white/20 bg-transparent px-1.5 py-0.5 text-[10px] font-bold text-success">
             {item.badge}
           </span>
         )}
@@ -158,8 +158,8 @@ function NavLink({
                 href={child.href}
                 onClick={onNavigate}
                 className={cn(
-                  "rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-medium transition-colors duration-200 hover:bg-[rgba(91,110,255,0.1)] hover:text-primary-light",
-                  childActive && "bg-[rgba(91,110,255,0.15)] text-primary"
+                  "rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-medium transition-colors duration-200 hover:bg-white/5 hover:text-primary-light",
+                  childActive && "bg-white/5 text-primary-light"
                 )}
               >
                 {child.label}
@@ -185,11 +185,11 @@ function NavContent({
 
   return (
     <div className="flex h-full flex-col">
-      <Link href="/dashboard" onClick={onNavigate} className="flex items-center gap-2.5 px-4 py-5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[linear-gradient(135deg,#5B6EFF_0%,#7B8FFF_100%)] text-white">
+      <Link href="/dashboard" onClick={onNavigate} className="flex items-center gap-2.5 px-4 py-6">
+        <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-[#1a1715]">
           <TrendingUp className="h-4 w-4" strokeWidth={2.5} />
         </div>
-        <span className="text-base font-bold tracking-tight text-white">Margify</span>
+        <span className="text-base font-semibold tracking-tight text-white">margify</span>
       </Link>
 
       <nav className="no-scrollbar flex-1 overflow-y-auto px-3 pb-4">
@@ -217,7 +217,7 @@ function NavContent({
       <div className="border-t border-white/10 p-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-[rgba(91,110,255,0.4)] bg-[rgba(91,110,255,0.2)] text-xs font-semibold text-white">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-xs font-semibold text-primary-light">
               GB
             </div>
             <div className="flex flex-col leading-tight">
@@ -231,7 +231,7 @@ function NavContent({
               onNavigate?.();
               router.push("/login");
             }}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[rgba(91,110,255,0.3)] bg-[rgba(91,110,255,0.1)] text-primary transition-colors hover:bg-[rgba(91,110,255,0.2)]"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-gray-medium transition-colors hover:bg-white/10 hover:text-primary"
           >
             <LogOut className="h-[18px] w-[18px]" strokeWidth={2} />
           </button>
@@ -249,21 +249,21 @@ export function Sidebar() {
 
   return (
     <>
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col border-r border-white/10 bg-[linear-gradient(180deg,#1A1D2E_0%,#1A1D2E_100%)] md:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[244px] flex-col border-r border-white/10 bg-[#191816] md:flex">
         <NavContent pathname={pathname} search={search} />
       </aside>
 
-      <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-white/10 bg-[rgba(42,45,61,0.95)] px-4 backdrop-blur-lg md:hidden">
+      <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-white/10 bg-[#191816]/95 px-4 backdrop-blur-lg md:hidden">
         <Link href="/dashboard" className="flex items-center gap-2.5">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[linear-gradient(135deg,#5B6EFF_0%,#7B8FFF_100%)] text-white">
+          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-[#1a1715]">
             <TrendingUp className="h-4 w-4" strokeWidth={2.5} />
           </div>
-          <span className="text-base font-bold tracking-tight text-white">Margify</span>
+          <span className="text-base font-semibold tracking-tight text-white">margify</span>
         </Link>
         <button
           aria-label="Menu"
           onClick={() => setOpen(true)}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-[rgba(91,110,255,0.3)] bg-[rgba(91,110,255,0.1)] text-primary"
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-primary"
         >
           <Menu className="h-5 w-5" />
         </button>
@@ -279,7 +279,7 @@ export function Sidebar() {
         />
         <div
           className={cn(
-            "absolute inset-y-0 left-0 flex w-[280px] flex-col border-r border-white/10 bg-[linear-gradient(180deg,#1A1D2E_0%,#1A1D2E_100%)] transition-transform duration-300 ease-out",
+            "absolute inset-y-0 left-0 flex w-[280px] flex-col border-r border-white/10 bg-[#191816] transition-transform duration-300 ease-out",
             open ? "translate-x-0" : "-translate-x-full"
           )}
         >

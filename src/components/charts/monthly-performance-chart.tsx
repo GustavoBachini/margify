@@ -68,8 +68,8 @@ export function MonthlyPerformanceChart({ dailyTotalsCents }: MonthlyPerformance
       >
         <defs>
           <linearGradient id="perf-area" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#5B6EFF" stopOpacity="0.35" />
-            <stop offset="100%" stopColor="#5B6EFF" stopOpacity="0" />
+            <stop offset="0%" stopColor="#D97757" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="#D97757" stopOpacity="0" />
           </linearGradient>
         </defs>
 
@@ -89,7 +89,7 @@ export function MonthlyPerformanceChart({ dailyTotalsCents }: MonthlyPerformance
         })}
 
         {areaPath && <path d={areaPath} fill="url(#perf-area)" stroke="none" />}
-        <path d={linePath} fill="none" stroke="#5B6EFF" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+        <path d={linePath} fill="none" stroke="#D97757" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
 
         {hovered && (
           <>
@@ -101,7 +101,7 @@ export function MonthlyPerformanceChart({ dailyTotalsCents }: MonthlyPerformance
               stroke="rgba(232,234,239,0.15)"
               strokeWidth={1}
             />
-            <circle cx={hovered.x} cy={hovered.y} r={4} fill="#5B6EFF" stroke="#1A1D2E" strokeWidth={2} />
+            <circle cx={hovered.x} cy={hovered.y} r={4} fill="#D97757" stroke="#141413" strokeWidth={2} />
           </>
         )}
 
@@ -116,7 +116,7 @@ export function MonthlyPerformanceChart({ dailyTotalsCents }: MonthlyPerformance
 
       {hovered && (
         <div
-          className="pointer-events-none absolute rounded-lg border border-white/10 bg-[#1A1D2E] px-2.5 py-1.5 text-xs whitespace-nowrap shadow-lg"
+          className="pointer-events-none absolute rounded-lg border border-white/10 bg-[#211f1c] px-2.5 py-1.5 text-xs whitespace-nowrap shadow-lg"
           style={{
             left: `${(hovered.x / WIDTH) * 100}%`,
             top: `${(hovered.y / HEIGHT) * 100}%`,

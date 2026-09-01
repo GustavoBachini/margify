@@ -5,18 +5,18 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap rounded-lg text-sm font-semibold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center whitespace-nowrap rounded-lg text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
         primary:
-          "bg-[linear-gradient(135deg,#5B6EFF_0%,#7B8FFF_100%)] text-white shadow-[0_4px_12px_rgba(91,110,255,0.3)] hover:-translate-y-0.5 hover:bg-[linear-gradient(135deg,#4A5EEE_0%,#6A7EEE_100%)] hover:shadow-[0_6px_16px_rgba(91,110,255,0.4)] active:translate-y-0",
+          "bg-primary text-[#1a1715] shadow-[0_4px_14px_rgba(217,119,87,0.2)] hover:bg-primary-hover hover:shadow-[0_6px_18px_rgba(217,119,87,0.28)] active:scale-[0.98]",
         secondary:
-          "border-2 border-primary bg-transparent text-primary hover:border-[#7B8FFF] hover:bg-[rgba(91,110,255,0.1)] hover:text-[#7B8FFF]",
-        ghost: "text-gray-medium hover:bg-[rgba(91,110,255,0.1)] hover:text-primary-light",
+          "border border-white/20 bg-transparent text-primary-light hover:border-primary hover:bg-white/5 hover:text-white",
+        ghost: "text-gray-medium hover:bg-white/5 hover:text-primary-light",
         outline:
-          "border border-[rgba(91,110,255,0.3)] bg-[rgba(91,110,255,0.1)] text-primary hover:bg-[rgba(91,110,255,0.2)]",
-        destructive: "bg-error/10 text-error border border-error/30 hover:bg-error/20",
+          "border border-white/20 bg-transparent text-primary-light hover:border-primary hover:bg-white/5",
+        destructive: "border border-white/15 bg-transparent text-error hover:bg-white/5",
       },
       size: {
         default: "h-11 px-6 py-3",

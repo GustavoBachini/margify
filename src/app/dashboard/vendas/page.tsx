@@ -148,14 +148,14 @@ function VendasPageContent() {
   return (
     <div className="flex flex-col gap-5">
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-[rgba(245,158,11,0.3)] bg-[rgba(245,158,11,0.1)] p-4">
+        <Card className="p-4">
           <p className="text-[11px] font-semibold tracking-wide text-warning uppercase">A Receber</p>
           <p className="mt-1 text-xl font-bold text-warning">{formatCentsBRL(aReceberCents)}</p>
-        </div>
-        <div className="rounded-xl border border-[rgba(16,185,129,0.3)] bg-[rgba(16,185,129,0.1)] p-4">
+        </Card>
+        <Card className="p-4">
           <p className="text-[11px] font-semibold tracking-wide text-success uppercase">Recebido</p>
           <p className="mt-1 text-xl font-bold text-success">{formatCentsBRL(recebidoCents)}</p>
-        </div>
+        </Card>
         <Card className="p-4">
           <p className="text-[11px] font-semibold tracking-wide text-gray-medium uppercase">Vendas Abertas</p>
           <p className="mt-1 text-xl font-bold text-white">{vendasAbertasCount}</p>
@@ -193,7 +193,7 @@ function VendasPageContent() {
               placeholder="Buscar produto ou cliente..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="w-full rounded-lg border border-[rgba(232,234,239,0.2)] bg-[rgba(42,45,61,0.5)] py-2 pr-4 pl-9 text-sm text-white placeholder:text-gray-dark outline-none transition-all duration-300 focus:border-primary sm:w-64"
+              className="w-full rounded-lg border border-white/10 bg-white/[0.045] py-2 pr-4 pl-9 text-sm text-white placeholder:text-gray-dark outline-none transition-all duration-200 focus:border-primary/70 sm:w-64"
             />
           </div>
           <Button onClick={openCreate} disabled={produtos.length === 0}>
@@ -332,7 +332,7 @@ function VendasPageContent() {
           </div>
 
           {form.pagamento === "Fiado" && (
-            <p className="rounded-lg border border-[rgba(245,158,11,0.3)] bg-[rgba(245,158,11,0.1)] px-3 py-2 text-xs font-medium text-warning">
+            <p className="rounded-lg border border-white/15 bg-transparent px-3 py-2 text-xs font-medium text-warning">
               Venda fiado: fica em &quot;Vendas em Andamento&quot; até você marcar como recebida.
             </p>
           )}

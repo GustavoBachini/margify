@@ -28,8 +28,8 @@ export function DonutAllocation({ segments, totalLabel }: DonutAllocationProps) 
 
   return (
     <div className="flex flex-col items-center gap-6 sm:flex-row sm:justify-center">
-      <div className="relative h-[180px] w-[180px] shrink-0 rounded-full" style={{ background: gradient }}>
-        <div className="absolute inset-[20px] flex flex-col items-center justify-center rounded-full bg-graphite text-center">
+      <div className="keep-round relative h-[180px] w-[180px] shrink-0 rounded-full" style={{ background: gradient }}>
+        <div className="keep-round absolute inset-[20px] flex flex-col items-center justify-center rounded-full bg-graphite text-center">
           <span className="text-[10px] font-semibold tracking-wide text-gray-medium uppercase">
             {totalLabel}
           </span>
@@ -41,7 +41,7 @@ export function DonutAllocation({ segments, totalLabel }: DonutAllocationProps) 
           const percent = total > 0 ? Math.round((s.valueCents / total) * 100) : 0;
           return (
             <div key={s.label} className="flex items-center gap-2.5">
-              <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: s.color }} />
+              <span className="keep-round h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: s.color }} />
               <div className="flex flex-col">
                 <span className="text-[11px] font-semibold tracking-wide text-gray-medium uppercase">
                   {s.label}

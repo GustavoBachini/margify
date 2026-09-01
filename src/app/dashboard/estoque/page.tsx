@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
-import { Package, Pencil, Search, Trash2 } from "lucide-react";
+import { Grid2X2, List, Package, Pencil, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +11,7 @@ import {
   produtoToFormValues,
   type ProductFormValues,
 } from "@/components/product-form-panel";
-import { useProdutoStore } from "@/stores";
+import { useProdutoStore, useVendaStore } from "@/stores";
 import { formatCentsBRL, reaisToCents } from "@/lib/money";
 import type { Produto } from "@/lib/types";
 
@@ -21,8 +21,12 @@ const ESTADO_TONE = {
   Usado: "warning",
 } as const;
 
+type ModoVisualizacao = "cards" | "lista";
+type OrdenacaoEstoque = "padrao" | "vendidos" | "baratos";
+
 export default function EstoquePage() {
   const produtos = useProdutoStore((s) => s.items);
+  const vendas = useVendaStore((s) => s.items);
   const add = useProdutoStore((s) => s.add);
   const update = useProdutoStore((s) => s.update);
   const remove = useProdutoStore((s) => s.remove);
@@ -31,16 +35,35 @@ export default function EstoquePage() {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<ProductFormValues>(EMPTY_PRODUCT_FORM);
   const [query, setQuery] = useState("");
+  const [modoVisualizacao, setModoVisualizacao] = useState<ModoVisualizacao>("cards");
+  const [ordenacao, setOrdenacao] = useState<OrdenacaoEstoque>("padrao");
 
   const comEstoqueBaixo = produtos.filter((p) => p.estoque <= p.minimo).length;
 
+  const quantidadeVendidaPorProduto = useMemo(() => {
+    const quantidadePorProduto = new Map<string, number>();
+    vendas.forEach((venda) => {
+      quantidadePorProduto.set(venda.produtoId, (quantidadePorProduto.get(venda.produtoId) ?? 0) + venda.quantidade);
+    });
+    return quantidadePorProduto;
+  }, [vendas]);
+
   const produtosFiltrados = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return produtos;
-    return produtos.filter(
+    const encontrados = !q
+      ? produtos
+      : produtos.filter(
       (p) => p.nome.toLowerCase().includes(q) || p.categoria.toLowerCase().includes(q)
-    );
-  }, [produtos, query]);
+      );
+
+    return [...encontrados].sort((a, b) => {
+      if (ordenacao === "vendidos") {
+        return (quantidadeVendidaPorProduto.get(b.id) ?? 0) - (quantidadeVendidaPorProduto.get(a.id) ?? 0) || a.nome.localeCompare(b.nome);
+      }
+      if (ordenacao === "baratos") return a.precoVendaCents - b.precoVendaCents || a.nome.localeCompare(b.nome);
+      return 0;
+    });
+  }, [ordenacao, produtos, quantidadeVendidaPorProduto, query]);
 
   function openCreate() {
     setEditingId(null);
@@ -98,14 +121,49 @@ export default function EstoquePage() {
               placeholder="Buscar produto ou categoria..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="w-full rounded-lg border border-[rgba(232,234,239,0.2)] bg-[rgba(42,45,61,0.5)] py-2 pr-4 pl-9 text-sm text-white placeholder:text-gray-dark outline-none transition-all duration-300 focus:border-primary sm:w-64"
+              className="w-full rounded-lg border border-white/10 bg-white/[0.045] py-2 pr-4 pl-9 text-sm text-white placeholder:text-gray-dark outline-none transition-all duration-200 focus:border-primary/70 sm:w-64"
             />
+          </div>
+          <select
+            aria-label="Ordenar produtos"
+            value={ordenacao}
+            onChange={(event) => setOrdenacao(event.target.value as OrdenacaoEstoque)}
+            className="h-10 border border-white/10 bg-white/[0.045] px-3 text-sm text-white outline-none transition-colors focus:border-primary/70"
+          >
+            <option value="padrao">Ordenar por</option>
+            <option value="vendidos">Mais vendidos</option>
+            <option value="baratos">Mais baratos</option>
+          </select>
+          <div className="flex h-10 border border-white/10 bg-white/[0.045] p-1">
+            <button
+              type="button"
+              aria-label="Visualizar em cards"
+              title="Visualizar em cards"
+              onClick={() => setModoVisualizacao("cards")}
+              className={`flex w-8 items-center justify-center text-gray-medium transition-colors hover:text-white ${
+                modoVisualizacao === "cards" ? "bg-white/10 text-primary" : ""
+              }`}
+            >
+              <Grid2X2 className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Visualizar em lista"
+              title="Visualizar em lista"
+              onClick={() => setModoVisualizacao("lista")}
+              className={`flex w-8 items-center justify-center text-gray-medium transition-colors hover:text-white ${
+                modoVisualizacao === "lista" ? "bg-white/10 text-primary" : ""
+              }`}
+            >
+              <List className="h-4 w-4" />
+            </button>
           </div>
           <Button onClick={openCreate}>+ Novo produto</Button>
         </div>
       </div>
 
       {produtosFiltrados.length > 0 ? (
+        modoVisualizacao === "cards" ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {produtosFiltrados.map((produto) => {
             const estoqueBaixo = produto.estoque <= produto.minimo;
@@ -159,14 +217,14 @@ export default function EstoquePage() {
                   <button
                     aria-label={`Editar ${produto.nome}`}
                     onClick={() => openEdit(produto)}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-medium transition-colors hover:bg-[rgba(91,110,255,0.1)] hover:text-primary"
+                    className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-medium transition-colors hover:bg-white/5 hover:text-primary"
                   >
                     <Pencil className="h-4 w-4" />
                   </button>
                   <button
                     aria-label={`Remover ${produto.nome}`}
                     onClick={() => remove(produto.id)}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-medium transition-colors hover:bg-[rgba(239,68,68,0.1)] hover:text-error"
+                    className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-medium transition-colors hover:bg-white/5 hover:text-error"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -175,6 +233,66 @@ export default function EstoquePage() {
             );
           })}
         </div>
+        ) : (
+          <Card className="overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[760px] text-left text-sm">
+                <thead>
+                  <tr className="border-b border-white/10 text-xs font-medium tracking-wide text-gray-medium uppercase">
+                    <th className="px-5 py-3">Produto</th>
+                    <th className="px-5 py-3">Categoria</th>
+                    <th className="px-5 py-3">Estoque</th>
+                    <th className="px-5 py-3">Vendidos</th>
+                    <th className="px-5 py-3">Custo</th>
+                    <th className="px-5 py-3">Preço de venda</th>
+                    <th className="px-5 py-3" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {produtosFiltrados.map((produto) => {
+                    const estoqueBaixo = produto.estoque <= produto.minimo;
+                    const vendidos = quantidadeVendidaPorProduto.get(produto.id) ?? 0;
+                    return (
+                      <tr key={produto.id} className="border-b border-white/5 transition-colors hover:bg-white/[0.035]">
+                        <td className="px-5 py-3">
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden bg-white/5">
+                              {produto.fotoDataUrl ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img src={produto.fotoDataUrl} alt="" className="h-full w-full object-cover" />
+                              ) : (
+                                <Package className="h-4 w-4 text-gray-medium" />
+                              )}
+                            </div>
+                            <div className="min-w-0">
+                              <p className="max-w-[240px] truncate font-semibold text-white">{produto.nome}</p>
+                              {(produto.marca || produto.modelo) && (
+                                <p className="max-w-[240px] truncate text-xs text-gray-medium">{[produto.marca, produto.modelo].filter(Boolean).join(" · ")}</p>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-5 py-3 text-gray-medium">
+                          {produto.categoria}{produto.subcategoria ? ` · ${produto.subcategoria}` : ""}
+                        </td>
+                        <td className="px-5 py-3"><Badge tone={estoqueBaixo ? "error" : "success"}>{produto.estoque} un.</Badge></td>
+                        <td className="px-5 py-3 text-white">{vendidos}</td>
+                        <td className="px-5 py-3 text-white">{formatCentsBRL(produto.custoCents)}</td>
+                        <td className="px-5 py-3 font-medium text-primary">{formatCentsBRL(produto.precoVendaCents)}</td>
+                        <td className="px-5 py-3">
+                          <div className="flex items-center justify-end gap-1">
+                            <button aria-label={`Editar ${produto.nome}`} onClick={() => openEdit(produto)} className="flex h-9 w-9 items-center justify-center text-gray-medium transition-colors hover:bg-white/5 hover:text-primary"><Pencil className="h-4 w-4" /></button>
+                            <button aria-label={`Remover ${produto.nome}`} onClick={() => remove(produto.id)} className="flex h-9 w-9 items-center justify-center text-gray-medium transition-colors hover:bg-white/5 hover:text-error"><Trash2 className="h-4 w-4" /></button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        )
       ) : (
         <Card className="px-5 py-10 text-center text-sm text-gray-medium">
           {produtos.length === 0 ? "Nenhum produto cadastrado ainda." : "Nenhum produto encontrado para essa busca."}

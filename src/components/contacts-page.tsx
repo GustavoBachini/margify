@@ -1,13 +1,13 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
-import { Minus, Pencil, Plus, Search, ShoppingBag, Trash2 } from "lucide-react";
+import { ExternalLink, Minus, Pencil, Plus, Search, ShoppingBag, Trash2, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Modal } from "@/components/ui/modal";
 import { Field, SelectField } from "@/components/ui/field";
 import { useClienteStore, useProdutoStore, useVendaStore } from "@/stores";
-import { formatCentsBRL } from "@/lib/money";
+import { centsToReaisInput, formatCentsBRL, reaisToCents } from "@/lib/money";
 import type { Cliente, FormaPagamento, TipoContato } from "@/lib/types";
 
 type ContactsPageProps = {
@@ -23,7 +23,14 @@ type CompraPendente = {
   quantidade: number;
 };
 
-const EMPTY_FORM = { nome: "", contato: "" };
+const EMPTY_FORM = {
+  nome: "",
+  contato: "",
+  plataformaCompra: "",
+  linkCompra: "",
+  frete: "",
+  freteDetalhes: "",
+};
 const PAGAMENTOS: FormaPagamento[] = ["Pix", "Cartão", "Dinheiro", "Fiado"];
 
 export function ContactsPage({ tipo, noun, addLabel, searchPlaceholder, emptyLabel }: ContactsPageProps) {
@@ -47,6 +54,7 @@ export function ContactsPage({ tipo, noun, addLabel, searchPlaceholder, emptyLab
   const [comprasPendentes, setComprasPendentes] = useState<CompraPendente[]>([]);
 
   const isCliente = tipo === "Cliente";
+  const isFornecedor = tipo === "Fornecedor";
   const contatos = useMemo(() => items.filter((c) => c.tipo === tipo), [items, tipo]);
   const contatoEmEdicao = useMemo(() => items.find((c) => c.id === editingId) ?? null, [editingId, items]);
 
@@ -78,7 +86,10 @@ export function ContactsPage({ tipo, noun, addLabel, searchPlaceholder, emptyLab
     const q = query.trim().toLowerCase();
     if (!q) return contatos;
     return contatos.filter(
-      (c) => c.nome.toLowerCase().includes(q) || c.contato.toLowerCase().includes(q)
+      (c) =>
+        c.nome.toLowerCase().includes(q) ||
+        c.contato.toLowerCase().includes(q) ||
+        c.plataformaCompra?.toLowerCase().includes(q)
     );
   }, [contatos, query]);
 
@@ -98,7 +109,14 @@ export function ContactsPage({ tipo, noun, addLabel, searchPlaceholder, emptyLab
 
   function openEdit(contato: Cliente) {
     setEditingId(contato.id);
-    setForm({ nome: contato.nome, contato: contato.contato });
+    setForm({
+      nome: contato.nome,
+      contato: contato.contato,
+      plataformaCompra: contato.plataformaCompra ?? "",
+      linkCompra: contato.linkCompra ?? "",
+      frete: contato.freteCents ? centsToReaisInput(contato.freteCents) : "",
+      freteDetalhes: contato.freteDetalhes ?? "",
+    });
     setProdutoSelecionado("");
     setQuantidadeSelecionada("1");
     setPagamento("Pix");
@@ -134,16 +152,28 @@ export function ContactsPage({ tipo, noun, addLabel, searchPlaceholder, emptyLab
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
     const nomeAnterior = contatoEmEdicao?.nome;
+    const dadosContato = {
+      nome: form.nome.trim(),
+      contato: form.contato.trim(),
+      ...(isFornecedor
+        ? {
+            plataformaCompra: form.plataformaCompra.trim(),
+            linkCompra: form.linkCompra.trim(),
+            freteCents: reaisToCents(form.frete),
+            freteDetalhes: form.freteDetalhes.trim(),
+          }
+        : {}),
+    };
 
     if (editingId) {
-      update(editingId, form);
-      if (isCliente && nomeAnterior && nomeAnterior !== form.nome) {
+      update(editingId, dadosContato);
+      if (isCliente && nomeAnterior && nomeAnterior !== dadosContato.nome) {
         vendas
           .filter((venda) => venda.clienteNome === nomeAnterior)
-          .forEach((venda) => updateVenda(venda.id, { clienteNome: form.nome }));
+          .forEach((venda) => updateVenda(venda.id, { clienteNome: dadosContato.nome }));
       }
     } else {
-      add({ id: crypto.randomUUID(), tipo, ...form });
+      add({ id: crypto.randomUUID(), tipo, ...dadosContato });
     }
 
     if (isCliente) {
@@ -159,7 +189,7 @@ export function ContactsPage({ tipo, noun, addLabel, searchPlaceholder, emptyLab
           id: crypto.randomUUID(),
           produtoId: produto.id,
           produtoNome: produto.nome,
-          clienteNome: form.nome,
+          clienteNome: dadosContato.nome,
           quantidade,
           valorCents: produto.precoVendaCents * quantidade,
           custoCents: produto.custoCents,
@@ -191,7 +221,7 @@ export function ContactsPage({ tipo, noun, addLabel, searchPlaceholder, emptyLab
               placeholder={searchPlaceholder}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="w-full rounded-lg border border-[rgba(232,234,239,0.2)] bg-[rgba(42,45,61,0.5)] py-2 pr-4 pl-9 text-sm text-white placeholder:text-gray-dark outline-none transition-all duration-300 focus:border-primary sm:w-64"
+              className="w-full rounded-lg border border-white/10 bg-white/[0.045] py-2 pr-4 pl-9 text-sm text-white placeholder:text-gray-dark outline-none transition-all duration-200 focus:border-primary/70 sm:w-64"
             />
           </div>
           <Button onClick={openCreate}>{addLabel}</Button>
@@ -206,6 +236,9 @@ export function ContactsPage({ tipo, noun, addLabel, searchPlaceholder, emptyLab
                 <th className="px-5 py-3">Nome</th>
                 <th className="px-5 py-3">Contato</th>
                 {isCliente && <th className="px-5 py-3">Total comprado</th>}
+                {isFornecedor && <th className="px-5 py-3">Plataforma</th>}
+                {isFornecedor && <th className="px-5 py-3">Frete</th>}
+                {isFornecedor && <th className="px-5 py-3">Compra</th>}
                 <th className="px-5 py-3" />
               </tr>
             </thead>
@@ -216,6 +249,28 @@ export function ContactsPage({ tipo, noun, addLabel, searchPlaceholder, emptyLab
                   <tr key={contato.id} className="border-t border-white/5 transition-colors hover:bg-white/5">
                     <td className="px-5 py-3 font-medium text-white">{contato.nome}</td>
                     <td className="px-5 py-3 text-gray-medium">{contato.contato}</td>
+                    {isFornecedor && <td className="px-5 py-3 text-gray-medium">{contato.plataformaCompra || "-"}</td>}
+                    {isFornecedor && (
+                      <td className="px-5 py-3 text-white">
+                        {contato.freteCents ? formatCentsBRL(contato.freteCents) : "Sem custo informado"}
+                      </td>
+                    )}
+                    {isFornecedor && (
+                      <td className="px-5 py-3">
+                        {contato.linkCompra ? (
+                          <a
+                            href={contato.linkCompra}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 text-primary transition-colors hover:text-white"
+                          >
+                            Abrir <ExternalLink className="h-3.5 w-3.5" />
+                          </a>
+                        ) : (
+                          <span className="text-gray-medium">-</span>
+                        )}
+                      </td>
+                    )}
                     {isCliente && <td className="px-5 py-3 text-white">{total ? formatCentsBRL(total) : "—"}</td>}
                     <td className="px-5 py-3">
                       <div className="flex items-center justify-end gap-3">
@@ -240,7 +295,7 @@ export function ContactsPage({ tipo, noun, addLabel, searchPlaceholder, emptyLab
               })}
               {contatosFiltrados.length === 0 && (
                 <tr>
-                  <td colSpan={isCliente ? 4 : 3} className="px-5 py-6 text-center text-gray-medium">
+                  <td colSpan={isCliente ? 4 : isFornecedor ? 6 : 3} className="px-5 py-6 text-center text-gray-medium">
                     {contatos.length === 0 ? emptyLabel : "Nada encontrado para essa busca."}
                   </td>
                 </tr>
@@ -262,10 +317,61 @@ export function ContactsPage({ tipo, noun, addLabel, searchPlaceholder, emptyLab
             />
           </div>
 
-          {isCliente && (
-            <section className="rounded-xl border border-white/10 bg-[rgba(91,110,255,0.06)] p-4">
+          {isFornecedor && (
+            <section className="rounded-xl border border-white/10 bg-white/[0.035] p-4">
               <div className="mb-4 flex items-start gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[rgba(91,110,255,0.12)] text-primary">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/5 text-primary">
+                  <Truck className="h-4 w-4" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-semibold text-white">Origem da compra</h3>
+                  <p className="mt-0.5 text-xs text-gray-medium">Guarde a loja e o custo de envio para consultar quando for repor o estoque.</p>
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field
+                  label="Plataforma de compra"
+                  list="plataformas-de-compra"
+                  placeholder="Ex.: Shopee, Mercado Livre"
+                  value={form.plataformaCompra}
+                  onChange={(e) => setForm({ ...form, plataformaCompra: e.target.value })}
+                />
+                <datalist id="plataformas-de-compra">
+                  <option value="Mercado Livre" />
+                  <option value="Shopee" />
+                  <option value="Amazon" />
+                  <option value="AliExpress" />
+                  <option value="Fornecedor direto" />
+                </datalist>
+                <Field
+                  label="Link da compra"
+                  type="url"
+                  placeholder="https://..."
+                  value={form.linkCompra}
+                  onChange={(e) => setForm({ ...form, linkCompra: e.target.value })}
+                />
+                <Field
+                  label="Frete (R$)"
+                  inputMode="decimal"
+                  placeholder="0,00"
+                  value={form.frete}
+                  onChange={(e) => setForm({ ...form, frete: e.target.value })}
+                />
+                <Field
+                  label="Prazo ou detalhes do frete"
+                  placeholder="Ex.: Gratis, entrega em ate 7 dias"
+                  value={form.freteDetalhes}
+                  onChange={(e) => setForm({ ...form, freteDetalhes: e.target.value })}
+                />
+              </div>
+            </section>
+          )}
+
+          {isCliente && (
+            <section className="rounded-xl border border-white/10 bg-white/[0.035] p-4">
+              <div className="mb-4 flex items-start gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/5 text-primary">
                   <ShoppingBag className="h-4 w-4" />
                 </div>
                 <div>
@@ -300,7 +406,7 @@ export function ContactsPage({ tipo, noun, addLabel, searchPlaceholder, emptyLab
               </div>
 
               {comprasPendentes.length > 0 && (
-                <div className="mt-4 divide-y divide-white/10 rounded-lg border border-white/10 bg-[rgba(42,45,61,0.45)] px-3">
+                <div className="mt-4 divide-y divide-white/10 rounded-lg border border-white/10 bg-white/[0.035] px-3">
                   {comprasPendentes.map((compra) => {
                     const produto = produtos.find((item) => item.id === compra.produtoId);
                     if (!produto) return null;
@@ -316,7 +422,7 @@ export function ContactsPage({ tipo, noun, addLabel, searchPlaceholder, emptyLab
                           type="button"
                           aria-label={`Remover ${produto.nome}`}
                           onClick={() => removeCompraPendente(produto.id)}
-                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-gray-medium transition-colors hover:bg-[rgba(239,68,68,0.1)] hover:text-error"
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-gray-medium transition-colors hover:bg-white/5 hover:text-error"
                         >
                           <Minus className="h-4 w-4" />
                         </button>

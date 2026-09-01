@@ -146,7 +146,7 @@ export function ProductFormPanel({ open, editing, values, onChange, onClose, onS
                   aria-label={`Definir foto ${index + 1} como capa`}
                   onClick={() => setFotos(values.fotosDataUrl, index)}
                   className={`absolute right-1 bottom-1 flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
-                    index === values.fotoCapaIndex ? "bg-primary text-[#1A1D2E]" : "bg-[rgba(42,45,61,0.85)] text-white hover:text-primary"
+                    index === values.fotoCapaIndex ? "bg-primary text-[#1a1715]" : "bg-[#292622] text-white hover:text-primary"
                   }`}
                 >
                   <Star className="h-3.5 w-3.5" fill={index === values.fotoCapaIndex ? "currentColor" : "none"} />
@@ -155,12 +155,12 @@ export function ProductFormPanel({ open, editing, values, onChange, onClose, onS
                   type="button"
                   aria-label={`Remover foto ${index + 1}`}
                   onClick={() => removeFoto(index)}
-                  className="absolute top-1 right-1 flex h-6 w-6 items-center justify-center rounded-full bg-[rgba(42,45,61,0.85)] text-white transition-colors hover:bg-error"
+                  className="absolute top-1 right-1 flex h-6 w-6 items-center justify-center rounded-full bg-[#292622] text-white transition-colors hover:bg-error"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
                 {index === values.fotoCapaIndex && (
-                  <span className="absolute bottom-1 left-1 rounded bg-primary px-1.5 py-0.5 text-[9px] font-bold text-[#1A1D2E] uppercase">
+                  <span className="absolute bottom-1 left-1 rounded bg-primary px-1.5 py-0.5 text-[9px] font-bold text-[#1a1715] uppercase">
                     Capa
                   </span>
                 )}
@@ -171,7 +171,7 @@ export function ProductFormPanel({ open, editing, values, onChange, onClose, onS
               <button
                 type="button"
                 onClick={() => galleryInputRef.current?.click()}
-                className="flex aspect-square flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-white/15 bg-[rgba(42,45,61,0.4)] text-gray-medium transition-colors hover:border-primary hover:text-primary"
+                className="flex aspect-square flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-white/15 bg-white/[0.035] text-gray-medium transition-colors hover:border-primary hover:text-primary"
               >
                 <ImageIcon className="h-5 w-5" />
                 <span className="text-xs font-medium">Adicionar</span>
@@ -215,7 +215,7 @@ export function ProductFormPanel({ open, editing, values, onChange, onClose, onS
           ))}
         </SelectField>
 
-        <div className="flex flex-col gap-4 rounded-lg border border-white/10 bg-[rgba(42,45,61,0.3)] p-4">
+        <div className="flex flex-col gap-4 rounded-lg border border-white/10 bg-white/[0.035] p-4">
           <span className="text-xs font-semibold tracking-wide text-gray-medium uppercase">
             Informações do {values.categoria}
           </span>
@@ -271,7 +271,7 @@ export function ProductFormPanel({ open, editing, values, onChange, onClose, onS
               type="button"
               aria-label="Diminuir quantidade"
               onClick={() => set("quantidade", Math.max(1, values.quantidade - 1))}
-              className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-[rgba(42,45,61,0.5)] text-white transition-colors hover:border-primary hover:text-primary"
+              className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-white/[0.045] text-white transition-colors hover:border-primary hover:text-primary"
             >
               <Minus className="h-4 w-4" />
             </button>
@@ -280,7 +280,7 @@ export function ProductFormPanel({ open, editing, values, onChange, onClose, onS
               type="button"
               aria-label="Aumentar quantidade"
               onClick={() => set("quantidade", values.quantidade + 1)}
-              className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-[rgba(42,45,61,0.5)] text-white transition-colors hover:border-primary hover:text-primary"
+              className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-white/[0.045] text-white transition-colors hover:border-primary hover:text-primary"
             >
               <Plus className="h-4 w-4" />
             </button>
@@ -288,7 +288,7 @@ export function ProductFormPanel({ open, editing, values, onChange, onClose, onS
         </div>
 
         {custoCents > 0 && (
-          <div className="rounded-lg bg-[rgba(91,110,255,0.1)] p-4">
+          <div className="rounded-lg bg-white/[0.045] p-4">
             <p className="text-[10px] font-semibold tracking-wide text-gray-medium uppercase">
               Resumo do investimento
             </p>
@@ -328,7 +328,7 @@ export function ProductFormPanel({ open, editing, values, onChange, onClose, onS
             rows={3}
             value={values.observacoes}
             onChange={(e) => set("observacoes", e.target.value)}
-            className="resize-none rounded-lg border border-[rgba(232,234,239,0.2)] bg-[rgba(42,45,61,0.5)] px-4 py-3 text-sm text-white placeholder:text-gray-dark outline-none transition-all duration-300 focus:border-primary focus:bg-[rgba(42,45,61,0.8)] focus:shadow-[0_0_0_3px_rgba(91,110,255,0.1)]"
+            className="resize-none rounded-lg border border-white/10 bg-white/[0.045] px-4 py-3 text-sm text-white placeholder:text-gray-dark outline-none transition-all duration-200 focus:border-primary/70 focus:bg-white/[0.07] focus:shadow-[0_0_0_3px_rgba(217,119,87,0.12)]"
           />
         </label>
       </form>

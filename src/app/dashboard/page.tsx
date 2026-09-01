@@ -92,7 +92,7 @@ export default function DashboardPage() {
         <div className="flex items-center gap-2">
           <Link
             href="/dashboard/estoque"
-            className="flex items-center gap-1.5 rounded-lg bg-[linear-gradient(135deg,#5B6EFF_0%,#7B8FFF_100%)] px-4 py-2 text-xs font-semibold text-white shadow-[0_4px_12px_rgba(91,110,255,0.3)] transition-all hover:-translate-y-0.5"
+          className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-[#1a1715] shadow-[0_4px_14px_rgba(217,119,87,0.2)] transition-all hover:bg-primary-hover"
           >
             + Novo Produto
           </Link>
@@ -166,8 +166,8 @@ export default function DashboardPage() {
             <DonutAllocation
               totalLabel="Total Geral"
               segments={[
-                { label: "Finalizados", valueCents: faturamentoTotalCents, color: "#5B6EFF" },
-                { label: "Em Estoque", valueCents: stockIntel.patrimonioImobilizadoCents, color: "#7B8FFF" },
+                { label: "Finalizados", valueCents: faturamentoTotalCents, color: "#D97757" },
+                { label: "Em Estoque", valueCents: stockIntel.patrimonioImobilizadoCents, color: "#E8AE9A" },
               ]}
             />
           </div>
@@ -203,7 +203,7 @@ export default function DashboardPage() {
         </div>
         <div className="h-2 w-full overflow-hidden rounded-full bg-white/5">
           <div
-            className="h-full rounded-full bg-[linear-gradient(90deg,#5B6EFF_0%,#7B8FFF_100%)] transition-all"
+            className="h-full rounded-full bg-[linear-gradient(90deg,#D97757_0%,#E8AE9A_100%)] transition-all"
             style={{ width: `${metaProgress}%` }}
           />
         </div>
@@ -219,8 +219,8 @@ export default function DashboardPage() {
         <div
           className={`rounded-lg border px-4 py-3 text-sm font-medium ${
             stockIntel.parados.length === 0
-              ? "border-[rgba(16,185,129,0.3)] bg-[rgba(16,185,129,0.1)] text-success"
-              : "border-[rgba(245,158,11,0.3)] bg-[rgba(245,158,11,0.1)] text-warning"
+              ? "border-white/15 bg-transparent text-success"
+              : "border-white/15 bg-transparent text-warning"
           }`}
         >
           {stockIntel.parados.length === 0

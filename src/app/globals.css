@@ -2,37 +2,38 @@
 @import "tw-animate-css";
 
 :root {
-  --background: #1a1d2e;
-  --foreground: #ffffff;
+  color-scheme: dark;
+  --background: #141413;
+  --foreground: #f7f5f2;
 
-  --color-primary: #5b6eff;
-  --color-primary-hover: #4a5eee;
-  --color-primary-active: #3a4edd;
-  --color-primary-light: #d4deff;
+  --color-primary: #d97757;
+  --color-primary-hover: #e58b6d;
+  --color-primary-active: #b85d40;
+  --color-primary-light: #f6d4c8;
 
-  --color-charcoal: #2a2d3d;
-  --color-graphite: #1a1d2e;
+  --color-charcoal: #1d1c1a;
+  --color-graphite: #141413;
 
-  --color-border-soft: #e8eaef;
-  --color-gray-medium: #9ca3af;
-  --color-gray-dark: #4b5563;
+  --color-border-soft: #4b4945;
+  --color-gray-medium: #aaa6a0;
+  --color-gray-dark: #6e6a65;
 
   --color-success: #10b981;
   --color-warning: #f59e0b;
   --color-error: #ef4444;
   --color-info: #3b82f6;
 
-  --shadow-primary: 0 4px 12px rgba(91, 110, 255, 0.3);
+  --shadow-primary: 0 6px 18px rgba(217, 119, 87, 0.18);
 
   /* Tokens shadcn-style (Button e primitivos), mapeados para a paleta Finora */
-  --color-border: rgba(255, 255, 255, 0.1);
-  --color-input: rgba(255, 255, 255, 0.15);
-  --color-ring: #5b6eff;
-  --color-primary-foreground: #ffffff;
-  --color-secondary: #2a2d3d;
-  --color-secondary-foreground: #ffffff;
-  --color-accent: rgba(91, 110, 255, 0.1);
-  --color-accent-foreground: #d4deff;
+  --color-border: rgba(247, 245, 242, 0.12);
+  --color-input: rgba(247, 245, 242, 0.14);
+  --color-ring: #d97757;
+  --color-primary-foreground: #1a1715;
+  --color-secondary: #252320;
+  --color-secondary-foreground: #f7f5f2;
+  --color-accent: rgba(217, 119, 87, 0.12);
+  --color-accent-foreground: #f6d4c8;
   --color-destructive: #ef4444;
   --color-destructive-foreground: #ffffff;
 }
@@ -72,7 +73,44 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-inter), "Inter", Arial, Helvetica, sans-serif;
-  letter-spacing: -0.1px;
+  letter-spacing: -0.15px;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(217, 119, 87, 0.35);
+  color: #fffaf7;
+}
+
+/* Menus nativos nao herdam o fundo escuro do select no Windows por padrao. */
+select {
+  color-scheme: dark;
+}
+
+select option,
+select optgroup {
+  background-color: #211f1c;
+  color: #f7f5f2;
+}
+
+select option:checked {
+  background-color: #d97757;
+  color: #1a1715;
+}
+
+[data-marketplace="true"] > span:not(.marketplace-clicks) {
+  display: none;
+}
+
+/* Interface de cantos retos: sobrepoe todas as variantes rounded do Tailwind. */
+[class~="rounded"],
+[class*="rounded-"] {
+  border-radius: 2px !important;
+}
+
+/* Gráficos usam a forma circular como parte da informação visual. */
+.keep-round {
+  border-radius: 9999px !important;
 }
 
 @keyframes slideUp {

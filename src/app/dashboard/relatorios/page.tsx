@@ -58,7 +58,7 @@ export default function RelatoriosPage() {
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-white/5">
                 <div
-                  className="h-full rounded-full bg-[linear-gradient(90deg,#5B6EFF_0%,#7B8FFF_100%)]"
+                  className="h-full rounded-full bg-[linear-gradient(90deg,#D97757_0%,#E8AE9A_100%)]"
                   style={{ width: `${maiorTotal > 0 ? (dado.totalCents / maiorTotal) * 100 : 0}%` }}
                 />
               </div>
@@ -88,7 +88,7 @@ export default function RelatoriosPage() {
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-white/5">
                 <div
-                  className="h-full rounded-full bg-[linear-gradient(90deg,#5B6EFF_0%,#7B8FFF_100%)]"
+                  className="h-full rounded-full bg-[linear-gradient(90deg,#D97757_0%,#E8AE9A_100%)]"
                   style={{ width: `${totalVendasCents > 0 ? (totalCents / totalVendasCents) * 100 : 0}%` }}
                 />
               </div>
