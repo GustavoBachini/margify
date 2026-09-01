@@ -99,7 +99,7 @@ function createNoise() {
 // Paleta Margify/Finora: partículas em azul primário sobre fundo grafite,
 // em vez do branco/preto genérico do componente original.
 const PARTICLE_RGB = "91, 110, 255"; // --color-primary
-const BACKGROUND_FILL = "rgba(26, 29, 46, 0.14)"; // --color-graphite com trail sutil
+const BACKGROUND_FILL = "rgba(42, 45, 61, 0.14)"; // --color-graphite com trail sutil
 
 interface Particle {
   x: number;

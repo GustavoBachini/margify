@@ -82,7 +82,7 @@ export function MonthlyPerformanceChart({ dailyTotalsCents }: MonthlyPerformance
               x2={WIDTH - PAD_RIGHT}
               y1={y}
               y2={y}
-              stroke="rgba(255,255,255,0.06)"
+              stroke="rgba(232,234,239,0.06)"
               strokeWidth={1}
             />
           );
@@ -98,7 +98,7 @@ export function MonthlyPerformanceChart({ dailyTotalsCents }: MonthlyPerformance
               x2={hovered.x}
               y1={PAD_TOP}
               y2={HEIGHT - PAD_BOTTOM}
-              stroke="rgba(255,255,255,0.15)"
+              stroke="rgba(232,234,239,0.15)"
               strokeWidth={1}
             />
             <circle cx={hovered.x} cy={hovered.y} r={4} fill="#5B6EFF" stroke="#1A1D2E" strokeWidth={2} />

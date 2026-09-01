@@ -28,12 +28,12 @@ export function Modal({ open, onClose, title, children }: ModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[1000] flex items-center justify-center bg-[rgba(26,29,46,0.8)] p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[1000] flex items-center justify-center bg-[rgba(42,45,61,0.8)] p-4 backdrop-blur-sm"
       style={{ animation: "fadeIn 0.3s ease" }}
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-2xl border border-white/10 bg-[linear-gradient(135deg,#2A2D3D_0%,#1A1D2E_100%)] p-8 shadow-[0_20px_60px_rgba(0,0,0,0.3)]"
+        className="w-full max-w-md rounded-2xl border border-white/10 bg-[linear-gradient(135deg,#1A1D2E_0%,#1A1D2E_100%)] p-8 shadow-[0_20px_60px_rgba(0,0,0,0.3)]"
         style={{ animation: "slideUp 0.3s ease" }}
         onClick={(e) => e.stopPropagation()}
       >

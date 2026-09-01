@@ -146,7 +146,7 @@ function VendasPageContent() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="rounded-xl border border-[rgba(245,158,11,0.3)] bg-[rgba(245,158,11,0.1)] p-4">
           <p className="text-[11px] font-semibold tracking-wide text-warning uppercase">A Receber</p>
@@ -222,7 +222,7 @@ function VendasPageContent() {
                   <td className="px-5 py-3 font-medium text-white">{venda.produtoNome}</td>
                   <td className="px-5 py-3 text-gray-medium">{venda.clienteNome}</td>
                   <td className="px-5 py-3 text-gray-medium">{venda.quantidade}</td>
-                  <td className="px-5 py-3 text-[#E8EAEF]">{formatCentsBRL(venda.valorCents)}</td>
+                  <td className="px-5 py-3 text-white">{formatCentsBRL(venda.valorCents)}</td>
                   <td className="px-5 py-3 text-gray-medium">{venda.pagamento}</td>
                   <td className="px-5 py-3 text-gray-medium">
                     {new Date(`${venda.dataISO}T00:00:00`).toLocaleDateString("pt-BR")}

@@ -78,7 +78,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           onClick={() => setPeriod(period === "month" ? "all" : "month")}
@@ -167,7 +167,7 @@ export default function DashboardPage() {
               totalLabel="Total Geral"
               segments={[
                 { label: "Finalizados", valueCents: faturamentoTotalCents, color: "#5B6EFF" },
-                { label: "Em Estoque", valueCents: stockIntel.patrimonioImobilizadoCents, color: "#10B981" },
+                { label: "Em Estoque", valueCents: stockIntel.patrimonioImobilizadoCents, color: "#7B8FFF" },
               ]}
             />
           </div>
@@ -289,10 +289,10 @@ export default function DashboardPage() {
                         <td className="px-5 py-3 text-gray-medium">
                           {diasParado === null ? "Nunca vendido" : `${diasParado} dias`}
                         </td>
-                        <td className="px-5 py-3 text-[#E8EAEF]">
+                        <td className="px-5 py-3 text-white">
                           {mask(formatCentsBRL(produto.custoCents * produto.estoque))}
                         </td>
-                        <td className="px-5 py-3 text-[#E8EAEF]">
+                        <td className="px-5 py-3 text-white">
                           {mask(formatCentsBRL((produto.precoVendaCents - produto.custoCents) * produto.estoque))}
                         </td>
                       </tr>
@@ -325,7 +325,7 @@ export default function DashboardPage() {
                 <tr key={sale.id} className="border-t border-white/5 transition-colors hover:bg-white/5">
                   <td className="px-5 py-3 font-medium text-white">{sale.produtoNome}</td>
                   <td className="px-5 py-3 text-gray-medium">{sale.clienteNome}</td>
-                  <td className="px-5 py-3 text-[#E8EAEF]">{mask(formatCentsBRL(sale.valorCents))}</td>
+                  <td className="px-5 py-3 text-white">{mask(formatCentsBRL(sale.valorCents))}</td>
                   <td className="px-5 py-3 text-gray-medium">
                     {new Date(`${sale.dataISO}T00:00:00`).toLocaleDateString("pt-BR")}
                   </td>

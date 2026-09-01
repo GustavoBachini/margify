@@ -65,7 +65,7 @@ export default function FinanceiroPage() {
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           icon={TrendingUp}
@@ -119,7 +119,7 @@ export default function FinanceiroPage() {
                 <tr key={despesa.id} className="border-t border-white/5 transition-colors hover:bg-white/5">
                   <td className="px-5 py-3 font-medium text-white">{despesa.descricao}</td>
                   <td className="px-5 py-3 text-gray-medium">{despesa.categoria}</td>
-                  <td className="px-5 py-3 text-[#E8EAEF]">{formatCentsBRL(despesa.valorCents)}</td>
+                  <td className="px-5 py-3 text-white">{formatCentsBRL(despesa.valorCents)}</td>
                   <td className="px-5 py-3">
                     <div className="flex items-center justify-end gap-3">
                       <button

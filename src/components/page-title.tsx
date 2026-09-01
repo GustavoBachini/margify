@@ -11,6 +11,10 @@ const TITLES: Record<string, { title: string; subtitle: string }> = {
     title: "Estoque",
     subtitle: "Cadastre produtos e controle entrada e saída sem depender de planilha.",
   },
+  "/dashboard/anuncios": {
+    title: "Anúncios",
+    subtitle: "Salve criativos e compare o desempenho de cada variação.",
+  },
   "/dashboard/vendas": {
     title: "Vendas",
     subtitle: "Registre vendas e acompanhe o histórico de pedidos.",

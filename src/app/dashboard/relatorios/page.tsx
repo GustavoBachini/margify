@@ -41,7 +41,7 @@ export default function RelatoriosPage() {
   const maiorTotal = topProdutos[0]?.[1].totalCents ?? 0;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <Card>
         <CardHeader>
           <h2 className="text-sm font-semibold text-white">Top produtos por faturamento</h2>

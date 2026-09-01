@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   BarChart3,
+  Megaphone,
   Calculator,
   ClipboardList,
   CreditCard,
@@ -26,7 +27,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { usePlano } from "@/lib/license/plan";
 
 type NavItem = {
   label: string;
@@ -48,6 +48,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: "Operacional",
     items: [
       { label: "Estoque", href: "/dashboard/estoque", icon: Package },
+      { label: "Anúncios", href: "/dashboard/anuncios", icon: Megaphone },
       {
         label: "Vendas",
         href: "/dashboard/vendas",
@@ -181,7 +182,6 @@ function NavContent({
   onNavigate?: () => void;
 }) {
   const router = useRouter();
-  const { isPro } = usePlano();
 
   return (
     <div className="flex h-full flex-col">
@@ -193,18 +193,25 @@ function NavContent({
       </Link>
 
       <nav className="no-scrollbar flex-1 overflow-y-auto px-3 pb-4">
-        {NAV_GROUPS.map((group, i) => (
+        {NAV_GROUPS.map((group, i) => {
+          const visibleItems = group.items.filter(
+            (item) => !["Marketplace", "Comunidade Pro", "Planos"].includes(item.label)
+          );
+          if (visibleItems.length === 0) return null;
+
+          return (
           <div key={group.label ?? `group-${i}`} className={cn("flex flex-col gap-1", i > 0 && "mt-5")}>
             {group.label && (
               <p className="px-3 pb-1 text-[11px] font-semibold tracking-wider text-gray-dark uppercase">
                 {group.label}
               </p>
             )}
-            {group.items.map((item) => (
+            {visibleItems.map((item) => (
               <NavLink key={item.label} item={item} pathname={pathname} search={search} onNavigate={onNavigate} />
             ))}
           </div>
-        ))}
+          );
+        })}
       </nav>
 
       <div className="border-t border-white/10 p-4">
@@ -214,19 +221,7 @@ function NavContent({
               GB
             </div>
             <div className="flex flex-col leading-tight">
-              <div className="flex items-center gap-1.5">
-                <span className="text-sm font-medium text-white">Guto Brantes</span>
-                <span
-                  className={cn(
-                    "rounded border px-1.5 py-0.5 text-[10px] font-semibold",
-                    isPro
-                      ? "border-[rgba(16,185,129,0.3)] bg-[rgba(16,185,129,0.1)] text-success"
-                      : "border-[rgba(91,110,255,0.3)] bg-[rgba(91,110,255,0.1)] text-primary"
-                  )}
-                >
-                  {isPro ? "PRO" : "FREE"}
-                </span>
-              </div>
+              <span className="text-sm font-medium text-white">Guto Brantes</span>
               <span className="text-xs text-gray-medium">gutobrantes@gmail.com</span>
             </div>
           </div>
@@ -254,11 +249,11 @@ export function Sidebar() {
 
   return (
     <>
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col border-r border-white/10 bg-[linear-gradient(180deg,#1A1D2E_0%,#2A2D3D_100%)] md:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col border-r border-white/10 bg-[linear-gradient(180deg,#1A1D2E_0%,#1A1D2E_100%)] md:flex">
         <NavContent pathname={pathname} search={search} />
       </aside>
 
-      <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-white/10 bg-[rgba(26,29,46,0.95)] px-4 backdrop-blur-lg md:hidden">
+      <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-white/10 bg-[rgba(42,45,61,0.95)] px-4 backdrop-blur-lg md:hidden">
         <Link href="/dashboard" className="flex items-center gap-2.5">
           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[linear-gradient(135deg,#5B6EFF_0%,#7B8FFF_100%)] text-white">
             <TrendingUp className="h-4 w-4" strokeWidth={2.5} />
@@ -284,7 +279,7 @@ export function Sidebar() {
         />
         <div
           className={cn(
-            "absolute inset-y-0 left-0 flex w-[280px] flex-col border-r border-white/10 bg-[linear-gradient(180deg,#1A1D2E_0%,#2A2D3D_100%)] transition-transform duration-300 ease-out",
+            "absolute inset-y-0 left-0 flex w-[280px] flex-col border-r border-white/10 bg-[linear-gradient(180deg,#1A1D2E_0%,#1A1D2E_100%)] transition-transform duration-300 ease-out",
             open ? "translate-x-0" : "-translate-x-full"
           )}
         >

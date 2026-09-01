@@ -18,6 +18,11 @@ export const useMetaStore = create<MetaState>()(
     {
       name: "margify:meta",
       storage: createJSONStorage(() => localStorage),
+      version: 2,
+      migrate: (persistedState) => {
+        const candidate = persistedState as Partial<MetaState> | undefined;
+        return { metaCents: typeof candidate?.metaCents === "number" ? candidate.metaCents : 0 };
+      },
       skipHydration: true,
     }
   )

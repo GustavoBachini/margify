@@ -1,12 +1,6 @@
-import { Store } from "lucide-react";
-import { ComingSoon } from "@/components/coming-soon";
+import { redirect } from "next/navigation";
 
+/** Recurso desativado enquanto o Margify é usado de forma pessoal. */
 export default function MarketplacePage() {
-  return (
-    <ComingSoon
-      icon={Store}
-      title="Marketplace"
-      description="Divulgue os produtos do seu estoque para outros lojistas da comunidade Margify e encontre fornecedores próximos de você."
-    />
-  );
+  redirect("/dashboard");
 }

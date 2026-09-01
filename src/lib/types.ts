@@ -11,6 +11,8 @@ export type Produto = {
   observacoes?: string;
   /** Foto do produto como data URL (base64) — sem backend, fica só no localStorage. */
   fotoDataUrl?: string;
+  /** Galeria de fotos do produto como data URLs (base64). */
+  fotosDataUrl?: string[];
   estoque: number;
   minimo: number;
   custoCents: number;
@@ -53,4 +55,23 @@ export type Despesa = {
   descricao: string;
   categoria: CategoriaDespesa;
   valorCents: number;
+};
+
+export type StatusAnuncio = "Ativo" | "Pausado" | "Encerrado";
+
+/** Um criativo publicado e as métricas que permitem compará-lo aos demais. */
+export type Anuncio = {
+  id: string;
+  nome: string;
+  canal: string;
+  descricao: string;
+  fotosDataUrl: string[];
+  fotoCapaIndex: number;
+  status: StatusAnuncio;
+  investimentoCents: number;
+  receitaCents: number;
+  impressoes: number;
+  cliques: number;
+  conversoes: number;
+  criadoEmISO: string;
 };

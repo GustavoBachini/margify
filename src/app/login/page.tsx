@@ -7,14 +7,34 @@ import { TrendingUp } from "lucide-react";
 import { FluidParticlesBackground } from "@/components/ui/fluid-particles-background";
 import { Field } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
 
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    setError(null);
+
+    if (isSupabaseConfigured && supabase) {
+      setLoading(true);
+      const { error: loginError } = await supabase.auth.signInWithPassword({ email, password });
+      setLoading(false);
+      if (loginError) {
+        const authMessages: Record<string, string> = {
+          invalid_credentials: "E-mail ou senha incorretos.",
+          email_not_confirmed: "Confirme o e-mail da conta antes de entrar.",
+          user_banned: "Esta conta foi bloqueada.",
+        };
+        setError((loginError.code ? authMessages[loginError.code] : undefined) ?? `Não foi possível entrar: ${loginError.message}`);
+        return;
+      }
+    }
+
     router.push("/dashboard");
   }
 
@@ -47,7 +67,7 @@ export default function LoginPage() {
 
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium tracking-wide text-[#E8EAEF] uppercase">
+              <span className="text-xs font-medium tracking-wide text-white uppercase">
                 Senha
               </span>
               <Link href="#" className="text-xs font-medium text-primary hover:text-[#7B8FFF]">
@@ -65,8 +85,10 @@ export default function LoginPage() {
             />
           </div>
 
-          <Button type="submit" className="mt-2 w-full">
-            Entrar
+          {error && <p className="text-center text-xs font-medium text-error">{error}</p>}
+
+          <Button type="submit" className="mt-2 w-full" disabled={loading}>
+            {loading ? "Entrando..." : "Entrar"}
           </Button>
         </form>
 

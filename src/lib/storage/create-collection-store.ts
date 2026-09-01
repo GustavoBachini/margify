@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 
 export type CollectionState<T> = {
   items: T[];
@@ -38,6 +38,10 @@ export function createCollectionStore<T extends { id: string }>(storageKey: stri
         name: storageKey,
         storage: createJSONStorage(() => localStorage),
         version: SCHEMA_VERSION,
+        migrate: (persistedState) => {
+          const candidate = persistedState as Partial<CollectionState<T>> | undefined;
+          return { items: Array.isArray(candidate?.items) ? candidate.items : [] };
+        },
         skipHydration: true,
         merge: (persistedState, currentState) => {
           const candidate = persistedState as Partial<CollectionState<T>> | undefined;

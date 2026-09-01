@@ -35,7 +35,7 @@ export default function PrecificacaoPage() {
   }, [custoProduto, custoFixo, taxasCartao, margemDesejada]);
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
       <Card className="p-6">
         <h2 className="mb-5 text-sm font-semibold text-white">Calculadora de preço de venda</h2>
 

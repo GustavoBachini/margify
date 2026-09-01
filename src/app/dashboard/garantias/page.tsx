@@ -41,8 +41,8 @@ export default function GarantiasPage() {
   const ativas = garantias.filter((g) => g.ativa).length;
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-gray-medium">
           {garantias.length} vendas com garantia · {ativas} em garantia ativa
         </p>
@@ -78,7 +78,7 @@ export default function GarantiasPage() {
                   <td className="px-5 py-3 text-gray-medium">
                     {new Date(`${venda.dataISO}T00:00:00`).toLocaleDateString("pt-BR")}
                   </td>
-                  <td className="px-5 py-3 text-[#E8EAEF]">{validaAte.toLocaleDateString("pt-BR")}</td>
+                  <td className="px-5 py-3 text-white">{validaAte.toLocaleDateString("pt-BR")}</td>
                   <td className="px-5 py-3">
                     <Badge tone={ativa ? "success" : "error"}>{ativa ? "Em garantia" : "Expirada"}</Badge>
                   </td>

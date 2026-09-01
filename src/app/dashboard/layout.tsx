@@ -9,8 +9,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <Suspense fallback={null}>
         <Sidebar />
       </Suspense>
-      <main className="px-4 py-8 md:px-8">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6">
+      <main className="px-4 py-6 md:px-6">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4">
           <PageTitle />
           <AppDataBoot>{children}</AppDataBoot>
         </div>

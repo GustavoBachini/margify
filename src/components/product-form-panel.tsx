@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type FormEvent } from "react";
-import { Camera, ImageIcon, Minus, Plus, X } from "lucide-react";
+import { Camera, ImageIcon, Minus, Plus, Star, X } from "lucide-react";
 import { SidePanel } from "@/components/ui/side-panel";
 import { Field, SelectField } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
@@ -21,7 +21,8 @@ export type ProductFormValues = {
   quantidade: number;
   minimo: string;
   observacoes: string;
-  fotoDataUrl: string;
+  fotosDataUrl: string[];
+  fotoCapaIndex: number;
 };
 
 export const EMPTY_PRODUCT_FORM: ProductFormValues = {
@@ -36,10 +37,13 @@ export const EMPTY_PRODUCT_FORM: ProductFormValues = {
   quantidade: 1,
   minimo: "",
   observacoes: "",
-  fotoDataUrl: "",
+  fotosDataUrl: [],
+  fotoCapaIndex: 0,
 };
 
 export function produtoToFormValues(produto: Produto): ProductFormValues {
+  const fotosDataUrl = produto.fotosDataUrl?.length ? produto.fotosDataUrl : produto.fotoDataUrl ? [produto.fotoDataUrl] : [];
+
   return {
     nome: produto.nome,
     categoria: produto.categoria,
@@ -52,7 +56,8 @@ export function produtoToFormValues(produto: Produto): ProductFormValues {
     quantidade: produto.estoque,
     minimo: String(produto.minimo),
     observacoes: produto.observacoes ?? "",
-    fotoDataUrl: produto.fotoDataUrl ?? "",
+    fotosDataUrl,
+    fotoCapaIndex: Math.max(0, fotosDataUrl.indexOf(produto.fotoDataUrl ?? "")),
   };
 }
 
@@ -73,13 +78,36 @@ export function ProductFormPanel({ open, editing, values, onChange, onClose, onS
     onChange({ ...values, [key]: value });
   }
 
-  function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => set("fotoDataUrl", String(reader.result));
-    reader.readAsDataURL(file);
+  function setFotos(fotosDataUrl: string[], fotoCapaIndex = values.fotoCapaIndex) {
+    onChange({
+      ...values,
+      fotosDataUrl,
+      fotoCapaIndex: fotosDataUrl.length === 0 ? 0 : Math.min(fotoCapaIndex, fotosDataUrl.length - 1),
+    });
+  }
+
+  function handleFiles(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? []).filter((file) => file.type.startsWith("image/"));
+    if (files.length === 0) return;
+
+    Promise.all(
+      files.slice(0, Math.max(0, 8 - values.fotosDataUrl.length)).map(
+        (file) =>
+          new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result));
+            reader.onerror = () => reject(reader.error);
+            reader.readAsDataURL(file);
+          })
+      )
+    ).then((fotos) => setFotos([...values.fotosDataUrl, ...fotos]));
     e.target.value = "";
+  }
+
+  function removeFoto(index: number) {
+    const fotos = values.fotosDataUrl.filter((_, fotoIndex) => fotoIndex !== index);
+    const capaIndex = index < values.fotoCapaIndex ? values.fotoCapaIndex - 1 : values.fotoCapaIndex;
+    setFotos(fotos, capaIndex);
   }
 
   const custoCents = reaisToCents(values.custo);
@@ -98,53 +126,78 @@ export function ProductFormPanel({ open, editing, values, onChange, onClose, onS
     >
       <form id="product-form" onSubmit={onSubmit} className="flex flex-col gap-5">
         <div className="flex flex-col gap-2">
-          <span className="text-xs font-medium tracking-wide text-[#E8EAEF] uppercase">
+          <span className="text-xs font-medium tracking-wide text-white uppercase">
             O que você comprou?
           </span>
           <p className="text-xs text-gray-medium">Descreva o produto que você está cadastrando.</p>
 
-          {values.fotoDataUrl ? (
-            <div className="relative h-40 w-full overflow-hidden rounded-lg border border-white/10">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={values.fotoDataUrl} alt="Foto do produto" className="h-full w-full object-cover" />
-              <button
-                type="button"
-                aria-label="Remover foto"
-                onClick={() => set("fotoDataUrl", "")}
-                className="absolute top-2 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-[rgba(26,29,46,0.8)] text-white hover:bg-error"
+          <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+            {values.fotosDataUrl.map((foto, index) => (
+              <div
+                key={foto}
+                className={`relative aspect-square overflow-hidden rounded-lg border ${
+                  index === values.fotoCapaIndex ? "border-primary ring-2 ring-primary/30" : "border-white/10"
+                }`}
               >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => cameraInputRef.current?.click()}
-                className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-white/15 bg-[rgba(42,45,61,0.4)] py-6 text-gray-medium transition-colors hover:border-primary hover:text-primary"
-              >
-                <Camera className="h-5 w-5" />
-                <span className="text-xs font-medium">Câmera</span>
-              </button>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={foto} alt={`Foto ${index + 1} do produto`} className="h-full w-full object-cover" />
+                <button
+                  type="button"
+                  aria-label={`Definir foto ${index + 1} como capa`}
+                  onClick={() => setFotos(values.fotosDataUrl, index)}
+                  className={`absolute right-1 bottom-1 flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
+                    index === values.fotoCapaIndex ? "bg-primary text-[#1A1D2E]" : "bg-[rgba(42,45,61,0.85)] text-white hover:text-primary"
+                  }`}
+                >
+                  <Star className="h-3.5 w-3.5" fill={index === values.fotoCapaIndex ? "currentColor" : "none"} />
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Remover foto ${index + 1}`}
+                  onClick={() => removeFoto(index)}
+                  className="absolute top-1 right-1 flex h-6 w-6 items-center justify-center rounded-full bg-[rgba(42,45,61,0.85)] text-white transition-colors hover:bg-error"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+                {index === values.fotoCapaIndex && (
+                  <span className="absolute bottom-1 left-1 rounded bg-primary px-1.5 py-0.5 text-[9px] font-bold text-[#1A1D2E] uppercase">
+                    Capa
+                  </span>
+                )}
+              </div>
+            ))}
+
+            {values.fotosDataUrl.length < 8 && (
               <button
                 type="button"
                 onClick={() => galleryInputRef.current?.click()}
-                className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-white/15 bg-[rgba(42,45,61,0.4)] py-6 text-gray-medium transition-colors hover:border-primary hover:text-primary"
+                className="flex aspect-square flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-white/15 bg-[rgba(42,45,61,0.4)] text-gray-medium transition-colors hover:border-primary hover:text-primary"
               >
                 <ImageIcon className="h-5 w-5" />
-                <span className="text-xs font-medium">Galeria</span>
+                <span className="text-xs font-medium">Adicionar</span>
               </button>
-            </div>
-          )}
+            )}
+          </div>
+
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-xs text-gray-medium">Até 8 fotos. Clique na estrela para definir a capa.</p>
+            <button
+              type="button"
+              onClick={() => cameraInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-primary transition-colors hover:text-primary-light"
+            >
+              <Camera className="h-4 w-4" /> Câmera
+            </button>
+          </div>
           <input
             ref={cameraInputRef}
             type="file"
             accept="image/*"
             capture="environment"
             className="hidden"
-            onChange={handleFile}
+            onChange={handleFiles}
           />
-          <input ref={galleryInputRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
+          <input ref={galleryInputRef} type="file" accept="image/*" multiple className="hidden" onChange={handleFiles} />
         </div>
 
         <Field
@@ -210,7 +263,7 @@ export function ProductFormPanel({ open, editing, values, onChange, onClose, onS
         />
 
         <div className="flex flex-col gap-2">
-          <span className="text-xs font-medium tracking-wide text-[#E8EAEF] uppercase">
+          <span className="text-xs font-medium tracking-wide text-white uppercase">
             Quantidade adquirida
           </span>
           <div className="flex items-center gap-3">
@@ -268,7 +321,7 @@ export function ProductFormPanel({ open, editing, values, onChange, onClose, onS
         </div>
 
         <label className="flex flex-col gap-2">
-          <span className="text-xs font-medium tracking-wide text-[#E8EAEF] uppercase">
+          <span className="text-xs font-medium tracking-wide text-white uppercase">
             Observações (opcional)
           </span>
           <textarea

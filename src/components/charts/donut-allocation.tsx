@@ -24,7 +24,7 @@ export function DonutAllocation({ segments, totalLabel }: DonutAllocationProps) 
   const gradient =
     total > 0
       ? `conic-gradient(${a.color} 0% ${aPercent}%, ${segments[1].color} ${aPercent}% 100%)`
-      : `conic-gradient(rgba(255,255,255,0.08) 0% 100%)`;
+      : `conic-gradient(rgba(232,234,239,0.08) 0% 100%)`;
 
   return (
     <div className="flex flex-col items-center gap-6 sm:flex-row sm:justify-center">

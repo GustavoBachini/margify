@@ -10,7 +10,7 @@ export function Field({ label, hint, className, id, ...props }: FieldProps) {
   const inputId = id ?? label.toLowerCase().replace(/\s+/g, "-");
   return (
     <label htmlFor={inputId} className="flex flex-col gap-2">
-      <span className="text-xs font-medium tracking-wide text-[#E8EAEF] uppercase">{label}</span>
+      <span className="text-xs font-medium tracking-wide text-white uppercase">{label}</span>
       <input
         id={inputId}
         className={cn(
@@ -33,7 +33,7 @@ export function SelectField({ label, children, className, id, ...props }: Select
   const selectId = id ?? label.toLowerCase().replace(/\s+/g, "-");
   return (
     <label htmlFor={selectId} className="flex flex-col gap-2">
-      <span className="text-xs font-medium tracking-wide text-[#E8EAEF] uppercase">{label}</span>
+      <span className="text-xs font-medium tracking-wide text-white uppercase">{label}</span>
       <div className="relative">
         <select
           id={selectId}
