@@ -13,6 +13,7 @@ import { pullCloudCollections, pushCloudCollections } from "@/lib/supabase/cloud
  */
 export function AppDataBoot({ children }: { children: React.ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
+  const [syncing, setSyncing] = useState(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -21,6 +22,13 @@ export function AppDataBoot({ children }: { children: React.ReactNode }) {
 
     async function boot() {
       await Promise.all(ALL_STORES.map((store) => store.persist.rehydrate()));
+
+      // Mostra os dados locais assim que estiverem disponíveis. A cópia em
+      // nuvem é carregada depois, sem manter o dashboard em branco.
+      if (active) {
+        setHydrated(true);
+        setSyncing(true);
+      }
 
       try {
         const remote = await pullCloudCollections();
@@ -41,7 +49,11 @@ export function AppDataBoot({ children }: { children: React.ReactNode }) {
         }
       } catch (error) {
         console.error("Não foi possível sincronizar os dados com o Supabase.", error);
+      } finally {
+        if (active) setSyncing(false);
       }
+
+      if (!active) return;
 
       const scheduleCloudSave = () => {
         if (saveTimer.current) clearTimeout(saveTimer.current);
@@ -64,7 +76,6 @@ export function AppDataBoot({ children }: { children: React.ReactNode }) {
         useAnuncioStore.subscribe(scheduleCloudSave)
       );
 
-      if (active) setHydrated(true);
     }
 
     void boot();
@@ -78,5 +89,18 @@ export function AppDataBoot({ children }: { children: React.ReactNode }) {
 
   if (!hydrated) return null;
 
-  return <>{children}</>;
+  return (
+    <>
+      {children}
+      {syncing && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed right-4 bottom-4 z-50 rounded-lg border border-white/10 bg-[#211f1c]/95 px-3 py-2 text-xs font-medium text-gray-medium shadow-lg backdrop-blur"
+        >
+          Sincronizando dados...
+        </div>
+      )}
+    </>
+  );
 }
