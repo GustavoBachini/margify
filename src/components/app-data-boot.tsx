@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ALL_STORES } from "@/stores";
 import { useAnuncioStore, useClienteStore, useDespesaStore, useProdutoStore, useVendaStore } from "@/stores";
-import { pullCloudCollections, pushCloudCollections } from "@/lib/supabase/cloud-sync";
+import { COLLECTION_NAMES, pullCloudCollections, pushCloudCollections } from "@/lib/supabase/cloud-sync";
 
 /**
  * Dispara `persist.rehydrate()` de todas as stores uma única vez após o mount
@@ -33,11 +33,23 @@ export function AppDataBoot({ children }: { children: React.ReactNode }) {
       try {
         const remote = await pullCloudCollections();
         if (remote?.hasData) {
-          useProdutoStore.getState().setItems(remote.data.produtos);
-          useVendaStore.getState().setItems(remote.data.vendas);
-          useClienteStore.getState().setItems(remote.data.clientes);
-          useDespesaStore.getState().setItems(remote.data.despesas);
-          useAnuncioStore.getState().setItems(remote.data.anuncios);
+          // Projetos criados antes de uma coleção existir (como anúncios)
+          // não devem apagar o conteúdo já salvo no navegador.
+          if (remote.loadedCollections.has("produtos")) useProdutoStore.getState().setItems(remote.data.produtos);
+          if (remote.loadedCollections.has("vendas")) useVendaStore.getState().setItems(remote.data.vendas);
+          if (remote.loadedCollections.has("clientes")) useClienteStore.getState().setItems(remote.data.clientes);
+          if (remote.loadedCollections.has("despesas")) useDespesaStore.getState().setItems(remote.data.despesas);
+          if (remote.loadedCollections.has("anuncios")) useAnuncioStore.getState().setItems(remote.data.anuncios);
+
+          if (remote.loadedCollections.size < COLLECTION_NAMES.length) {
+            await pushCloudCollections({
+              produtos: useProdutoStore.getState().items,
+              vendas: useVendaStore.getState().items,
+              clientes: useClienteStore.getState().items,
+              despesas: useDespesaStore.getState().items,
+              anuncios: useAnuncioStore.getState().items,
+            });
+          }
         } else if (remote) {
           await pushCloudCollections({
             produtos: useProdutoStore.getState().items,

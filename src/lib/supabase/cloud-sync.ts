@@ -9,10 +9,15 @@ export type CloudCollections = {
   anuncios: Anuncio[];
 };
 
-const COLLECTION_NAMES = ["produtos", "vendas", "clientes", "despesas", "anuncios"] as const;
+export const COLLECTION_NAMES = ["produtos", "vendas", "clientes", "despesas", "anuncios"] as const;
+export type CloudCollectionName = (typeof COLLECTION_NAMES)[number];
 
 /** Retorna `null` quando o Supabase ainda não foi configurado ou autenticado. */
-export async function pullCloudCollections(): Promise<{ data: CloudCollections; hasData: boolean } | null> {
+export async function pullCloudCollections(): Promise<{
+  data: CloudCollections;
+  loadedCollections: Set<CloudCollectionName>;
+  hasData: boolean;
+} | null> {
   if (!supabase) return null;
 
   const { data: authData } = await supabase.auth.getUser();
@@ -22,28 +27,34 @@ export async function pullCloudCollections(): Promise<{ data: CloudCollections; 
   if (error) throw error;
 
   const collections: CloudCollections = { produtos: [], vendas: [], clientes: [], despesas: [], anuncios: [] };
+  const loadedCollections = new Set<CloudCollectionName>();
   for (const row of rows ?? []) {
     if (!Array.isArray(row.payload)) continue;
     switch (row.collection) {
       case "produtos":
         collections.produtos = row.payload as Produto[];
+        loadedCollections.add(row.collection);
         break;
       case "vendas":
         collections.vendas = row.payload as Venda[];
+        loadedCollections.add(row.collection);
         break;
       case "clientes":
         collections.clientes = row.payload as Cliente[];
+        loadedCollections.add(row.collection);
         break;
       case "despesas":
         collections.despesas = row.payload as Despesa[];
+        loadedCollections.add(row.collection);
         break;
       case "anuncios":
         collections.anuncios = row.payload as Anuncio[];
+        loadedCollections.add(row.collection);
         break;
     }
   }
 
-  return { data: collections, hasData: (rows?.length ?? 0) > 0 };
+  return { data: collections, loadedCollections, hasData: loadedCollections.size > 0 };
 }
 
 /** Salva um snapshot completo das coleções. O estado local continua disponível se a rede falhar. */

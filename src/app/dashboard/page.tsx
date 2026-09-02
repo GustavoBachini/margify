@@ -5,9 +5,7 @@ import Link from "next/link";
 import {
   Bell,
   Boxes,
-  Calendar,
   CheckCircle2,
-  ChevronDown,
   Clock,
   DollarSign,
   Eye,
@@ -45,14 +43,10 @@ export default function DashboardPage() {
 
   const stats = computeStats(produtos, vendas, despesas, period);
   const statsMonth = computeStats(produtos, vendas, despesas, "month");
+  const isAllPeriod = period === "all";
   const dailySeries = useMemo(() => buildDailySeries(vendas), [vendas]);
   const stockIntel = useMemo(() => computeStockIntelligence(produtos, vendas), [produtos, vendas]);
   const saude = saudeGiroLabel(stockIntel.saudeGiroPercent);
-
-  const faturamentoTotalCents = useMemo(
-    () => vendas.filter((v) => v.status === "Finalizada").reduce((sum, v) => sum + v.valorCents, 0),
-    [vendas]
-  );
 
   const vendasRecentes = useMemo(
     () => [...vendas].sort((a, b) => (a.dataISO < b.dataISO ? 1 : -1)).slice(0, 5),
@@ -80,14 +74,32 @@ export default function DashboardPage() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <button
-          onClick={() => setPeriod(period === "month" ? "all" : "month")}
-          className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-gray-medium transition-colors hover:bg-white/10 hover:text-white"
+        <div
+          role="group"
+          aria-label="Período dos indicadores"
+          className="inline-flex rounded-lg border border-white/10 bg-white/5 p-1 text-xs font-medium"
         >
-          <Calendar className="h-3.5 w-3.5" />
-          {period === "month" ? "Este mês" : "Todo o período"}
-          <ChevronDown className="h-3.5 w-3.5" />
-        </button>
+          <button
+            type="button"
+            aria-pressed={!isAllPeriod}
+            onClick={() => setPeriod("month")}
+            className={`rounded-md px-3 py-1.5 transition-colors ${
+              !isAllPeriod ? "bg-primary text-[#1a1715]" : "text-gray-medium hover:text-white"
+            }`}
+          >
+            Este mês
+          </button>
+          <button
+            type="button"
+            aria-pressed={isAllPeriod}
+            onClick={() => setPeriod("all")}
+            className={`rounded-md px-3 py-1.5 transition-colors ${
+              isAllPeriod ? "bg-primary text-[#1a1715]" : "text-gray-medium hover:text-white"
+            }`}
+          >
+            Todo o período
+          </button>
+        </div>
 
         <div className="flex items-center gap-2">
           <Link
@@ -129,13 +141,13 @@ export default function DashboardPage() {
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <StatCard
           icon={DollarSign}
-          label="Total Vendido"
+          label={isAllPeriod ? "Total Vendido (todo o período)" : "Total Vendido (mês)"}
           value={mask(formatCentsBRL(stats.faturamentoMesCents))}
           hint={`${stats.vendasDoMesCount} venda(s) no período`}
         />
         <StatCard
           icon={TrendingUp}
-          label="Lucro Bruto Realizado"
+          label={isAllPeriod ? "Lucro Bruto (todo o período)" : "Lucro Bruto Realizado (mês)"}
           value={mask(formatCentsBRL(stats.lucroBrutoMesCents))}
           hint={stats.faturamentoMesCents > 0 ? `Margem de ${formatPercent(stats.margemBruta)}` : undefined}
           trend={stats.lucroBrutoMesCents >= 0 ? "up" : "down"}
@@ -166,7 +178,11 @@ export default function DashboardPage() {
             <DonutAllocation
               totalLabel="Total Geral"
               segments={[
-                { label: "Finalizados", valueCents: faturamentoTotalCents, color: "#D97757" },
+                {
+                  label: isAllPeriod ? "Vendas no período" : "Vendas no mês",
+                  valueCents: stats.faturamentoMesCents,
+                  color: "#D97757",
+                },
                 { label: "Em Estoque", valueCents: stockIntel.patrimonioImobilizadoCents, color: "#E8AE9A" },
               ]}
             />
