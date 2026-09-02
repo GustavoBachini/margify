@@ -9,6 +9,10 @@ import {
   type CloudCollectionName,
 } from "@/lib/supabase/cloud-sync";
 
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
 /**
  * Carrega a cópia local primeiro e mantém a nuvem atualizada em seguida.
  * Cada alteração começa a ser enviada imediatamente; se houver mudanças
@@ -49,7 +53,7 @@ export function AppDataBoot({ children }: { children: React.ReactNode }) {
           await pushCloudCollections(snapshot());
         }
       } catch (error) {
-        console.error("Não foi possível salvar os dados no Supabase.", error);
+        console.error(`Não foi possível salvar os dados no Supabase: ${errorMessage(error)}`);
       } finally {
         saving = false;
         if (active && !loadingRemote && !saveQueued) setSyncing(false);
@@ -108,7 +112,7 @@ export function AppDataBoot({ children }: { children: React.ReactNode }) {
           queueCloudSave();
         }
       } catch (error) {
-        console.error("Não foi possível sincronizar os dados com o Supabase.", error);
+        console.error(`Não foi possível sincronizar os dados com o Supabase: ${errorMessage(error)}`);
       } finally {
         applyingRemote = false;
         loadingRemote = false;

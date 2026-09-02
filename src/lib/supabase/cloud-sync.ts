@@ -61,15 +61,20 @@ export async function pullCloudCollections(): Promise<{
 export async function pushCloudCollections(collections: CloudCollections): Promise<void> {
   if (!supabase) return;
 
-  const { data: authData } = await supabase.auth.getUser();
-  if (!authData.user) return;
+  const { data: authData, error: authError } = await supabase.auth.getUser();
+  if (authError) throw new Error(`Sessão do Supabase inválida: ${authError.message}`);
+  if (!authData.user) throw new Error("Não há uma sessão autenticada no Supabase.");
 
   const updatedAt = new Date().toISOString();
   const rows = COLLECTION_NAMES.map((collection) => ({
+    owner_id: authData.user.id,
     collection,
     payload: collections[collection],
     updated_at: updatedAt,
   }));
   const { error } = await supabase.from("margify_collections").upsert(rows, { onConflict: "owner_id,collection" });
-  if (error) throw error;
+  if (error) {
+    const context = [error.message, error.details, error.hint, error.code].filter(Boolean).join(" — ");
+    throw new Error(context || "O Supabase recusou a gravação dos dados.");
+  }
 }
