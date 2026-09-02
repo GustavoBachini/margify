@@ -1,30 +1,80 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { ALL_STORES } from "@/stores";
-import { useAnuncioStore, useClienteStore, useDespesaStore, useProdutoStore, useVendaStore } from "@/stores";
-import { COLLECTION_NAMES, pullCloudCollections, pushCloudCollections } from "@/lib/supabase/cloud-sync";
+import { useEffect, useState } from "react";
+import { ALL_STORES, useAnuncioStore, useClienteStore, useDespesaStore, useProdutoStore, useVendaStore } from "@/stores";
+import {
+  COLLECTION_NAMES,
+  pullCloudCollections,
+  pushCloudCollections,
+  type CloudCollectionName,
+} from "@/lib/supabase/cloud-sync";
 
 /**
- * Dispara `persist.rehydrate()` de todas as stores uma única vez após o mount
- * no client (elas nascem com `skipHydration: true`). Enquanto a
- * reidratação não termina, renderiza `null` para não piscar o estado
- * seed antes do estado real do usuário chegar.
+ * Carrega a cópia local primeiro e mantém a nuvem atualizada em seguida.
+ * Cada alteração começa a ser enviada imediatamente; se houver mudanças
+ * enquanto um envio está em curso, a fila manda um novo snapshot ao final.
  */
 export function AppDataBoot({ children }: { children: React.ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
   const [syncing, setSyncing] = useState(false);
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     let active = true;
+    let applyingRemote = false;
+    let loadingRemote = true;
+    let saving = false;
+    let saveQueued = false;
+    const changedDuringLoad = new Set<CloudCollectionName>();
     const unsubscribe: Array<() => void> = [];
+
+    function snapshot() {
+      return {
+        produtos: useProdutoStore.getState().items,
+        vendas: useVendaStore.getState().items,
+        clientes: useClienteStore.getState().items,
+        despesas: useDespesaStore.getState().items,
+        anuncios: useAnuncioStore.getState().items,
+      };
+    }
+
+    async function flushCloudSave() {
+      if (saving) return;
+
+      saving = true;
+      if (active) setSyncing(true);
+
+      try {
+        while (saveQueued) {
+          saveQueued = false;
+          await pushCloudCollections(snapshot());
+        }
+      } catch (error) {
+        console.error("Não foi possível salvar os dados no Supabase.", error);
+      } finally {
+        saving = false;
+        if (active && !loadingRemote && !saveQueued) setSyncing(false);
+      }
+    }
+
+    function queueCloudSave(collection?: CloudCollectionName) {
+      if (applyingRemote) return;
+      if (loadingRemote && collection) changedDuringLoad.add(collection);
+
+      saveQueued = true;
+      void flushCloudSave();
+    }
 
     async function boot() {
       await Promise.all(ALL_STORES.map((store) => store.persist.rehydrate()));
 
-      // Mostra os dados locais assim que estiverem disponíveis. A cópia em
-      // nuvem é carregada depois, sem manter o dashboard em branco.
+      unsubscribe.push(
+        useProdutoStore.subscribe(() => queueCloudSave("produtos")),
+        useVendaStore.subscribe(() => queueCloudSave("vendas")),
+        useClienteStore.subscribe(() => queueCloudSave("clientes")),
+        useDespesaStore.subscribe(() => queueCloudSave("despesas")),
+        useAnuncioStore.subscribe(() => queueCloudSave("anuncios"))
+      );
+
       if (active) {
         setHydrated(true);
         setSyncing(true);
@@ -33,61 +83,37 @@ export function AppDataBoot({ children }: { children: React.ReactNode }) {
       try {
         const remote = await pullCloudCollections();
         if (remote?.hasData) {
-          // Projetos criados antes de uma coleção existir (como anúncios)
-          // não devem apagar o conteúdo já salvo no navegador.
-          if (remote.loadedCollections.has("produtos")) useProdutoStore.getState().setItems(remote.data.produtos);
-          if (remote.loadedCollections.has("vendas")) useVendaStore.getState().setItems(remote.data.vendas);
-          if (remote.loadedCollections.has("clientes")) useClienteStore.getState().setItems(remote.data.clientes);
-          if (remote.loadedCollections.has("despesas")) useDespesaStore.getState().setItems(remote.data.despesas);
-          if (remote.loadedCollections.has("anuncios")) useAnuncioStore.getState().setItems(remote.data.anuncios);
+          applyingRemote = true;
+          if (remote.loadedCollections.has("produtos") && !changedDuringLoad.has("produtos")) {
+            useProdutoStore.getState().setItems(remote.data.produtos);
+          }
+          if (remote.loadedCollections.has("vendas") && !changedDuringLoad.has("vendas")) {
+            useVendaStore.getState().setItems(remote.data.vendas);
+          }
+          if (remote.loadedCollections.has("clientes") && !changedDuringLoad.has("clientes")) {
+            useClienteStore.getState().setItems(remote.data.clientes);
+          }
+          if (remote.loadedCollections.has("despesas") && !changedDuringLoad.has("despesas")) {
+            useDespesaStore.getState().setItems(remote.data.despesas);
+          }
+          if (remote.loadedCollections.has("anuncios") && !changedDuringLoad.has("anuncios")) {
+            useAnuncioStore.getState().setItems(remote.data.anuncios);
+          }
+          applyingRemote = false;
 
-          if (remote.loadedCollections.size < COLLECTION_NAMES.length) {
-            await pushCloudCollections({
-              produtos: useProdutoStore.getState().items,
-              vendas: useVendaStore.getState().items,
-              clientes: useClienteStore.getState().items,
-              despesas: useDespesaStore.getState().items,
-              anuncios: useAnuncioStore.getState().items,
-            });
+          if (remote.loadedCollections.size < COLLECTION_NAMES.length || changedDuringLoad.size > 0) {
+            queueCloudSave();
           }
         } else if (remote) {
-          await pushCloudCollections({
-            produtos: useProdutoStore.getState().items,
-            vendas: useVendaStore.getState().items,
-            clientes: useClienteStore.getState().items,
-            despesas: useDespesaStore.getState().items,
-            anuncios: useAnuncioStore.getState().items,
-          });
+          queueCloudSave();
         }
       } catch (error) {
         console.error("Não foi possível sincronizar os dados com o Supabase.", error);
       } finally {
-        if (active) setSyncing(false);
+        applyingRemote = false;
+        loadingRemote = false;
+        if (active && !saving && !saveQueued) setSyncing(false);
       }
-
-      if (!active) return;
-
-      const scheduleCloudSave = () => {
-        if (saveTimer.current) clearTimeout(saveTimer.current);
-        saveTimer.current = setTimeout(() => {
-          void pushCloudCollections({
-            produtos: useProdutoStore.getState().items,
-            vendas: useVendaStore.getState().items,
-            clientes: useClienteStore.getState().items,
-            despesas: useDespesaStore.getState().items,
-            anuncios: useAnuncioStore.getState().items,
-          }).catch((error) => console.error("Não foi possível salvar os dados no Supabase.", error));
-        }, 700);
-      };
-
-      unsubscribe.push(
-        useProdutoStore.subscribe(scheduleCloudSave),
-        useVendaStore.subscribe(scheduleCloudSave),
-        useClienteStore.subscribe(scheduleCloudSave),
-        useDespesaStore.subscribe(scheduleCloudSave),
-        useAnuncioStore.subscribe(scheduleCloudSave)
-      );
-
     }
 
     void boot();
@@ -95,7 +121,6 @@ export function AppDataBoot({ children }: { children: React.ReactNode }) {
     return () => {
       active = false;
       unsubscribe.forEach((stop) => stop());
-      if (saveTimer.current) clearTimeout(saveTimer.current);
     };
   }, []);
 
